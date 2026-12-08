@@ -2,14 +2,14 @@ import { requireShop } from "@/lib/context";
 import { createClient } from "@/lib/supabase/server";
 import { PageHead } from "@/components/ui";
 import { ActionForm } from "@/components/action-form";
-import { cancelShop, changePack, removeTeammate, undoCancel } from "@/lib/actions/shop";
+import { addTeammate, cancelShop, changeMyPassword, changePack, removeTeammate, undoCancel } from "@/lib/actions/shop";
 import { ACCESS_LABEL, CANCEL_REASON_LABEL, day, money, PACK_LABEL } from "@/lib/labels";
 import { EXPORTS } from "@/lib/exports";
 
 export const metadata = { title: "Account" };
 
 export default async function Account() {
-  const { shop, isOwner, userId } = await requireShop();
+  const { shop, isOwner, userId, canEdit } = await requireShop();
   const supabase = await createClient();
   const [team, settings] = await Promise.all([
     supabase.from("profiles").select("id, name, role, removed").eq("shop_id", shop.id).order("name"),
@@ -42,7 +42,29 @@ export default async function Account() {
             </li>
           ))}
         </ul>
-        <p className="muted mt-2">Inviting teammates by email is coming in the next build.</p>
+        {canEdit && !shop.is_demo && (
+          <details className="mt-3">
+            <summary className="cursor-pointer font-semibold text-green">+ Add a teammate</summary>
+            <p className="muted my-2">No email goes out. You get their login and a one-time password to text or tell them.</p>
+            <ActionForm action={addTeammate} submit="Add teammate" submitClass="btn-ghost" resetOnOk>
+              <div className="grid gap-2 sm:grid-cols-3">
+                <input className="input" name="name" placeholder="Name" required />
+                <input className="input" name="email" type="email" placeholder="Their email (their login)" required />
+                <select className="input" name="role" defaultValue="tech">
+                  <option value="tech">Tech</option>
+                  <option value="office">Office</option>
+                </select>
+              </div>
+            </ActionForm>
+          </details>
+        )}
+      </section>
+
+      <section className="card mb-5 max-w-3xl">
+        <h2 className="mb-2">Change my password</h2>
+        <ActionForm action={changeMyPassword} submit="Change password" submitClass="btn-ghost" resetOnOk>
+          <input className="input max-w-sm" type="password" name="password" minLength={8} placeholder="New password (8+ characters)" autoComplete="new-password" required />
+        </ActionForm>
       </section>
 
       <section className="card mb-5 max-w-3xl">

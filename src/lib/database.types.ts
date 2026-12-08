@@ -1334,6 +1334,14 @@ export type Database = {
     }
     Functions: {
       active_user_count: { Args: { p_shop: string }; Returns: number }
+      add_teammate: {
+        Args: {
+          p_email: string
+          p_name: string
+          p_role: Database["public"]["Enums"]["user_role"]
+        }
+        Returns: Json
+      }
       admin_set_access_status: {
         Args: {
           p_note?: string
@@ -1436,6 +1444,10 @@ export type Database = {
         Returns: undefined
       }
       mark_exported: { Args: Record<PropertyKey, never>; Returns: undefined }
+      open_demo: {
+        Args: { p_pack: Database["public"]["Enums"]["pack"] }
+        Returns: Json
+      }
       random_code: { Args: { len: number }; Returns: string }
       random_token: { Args: Record<PropertyKey, never>; Returns: string }
       record_payment: {

@@ -1,9 +1,25 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
 import { friendly, localToIso, str, type ActionState } from "./result";
+
+// Open a throwaway demo shop and sign the visitor into it.
+export async function openDemo(_: ActionState, fd: FormData): Promise<ActionState> {
+  const supabase = await createClient();
+  const pack = str(fd, "pack");
+  if (!pack) return { error: "Pick your trade first." };
+  const { data: me } = await supabase.auth.getClaims();
+  if (me?.claims) await supabase.auth.signOut();
+  const { data, error } = await supabase.rpc("open_demo", { p_pack: pack as Database["public"]["Enums"]["pack"] });
+  if (error) return { error: friendly(error) };
+  const login = data as { email: string; password: string };
+  const { error: signInErr } = await supabase.auth.signInWithPassword(login);
+  if (signInErr) return { error: "The demo shop was made but sign-in hiccuped. Try again." };
+  redirect("/dashboard");
+}
 
 // Public booking form. Times are read in Arizona time (the shop confirms the exact slot anyway).
 export async function submitBooking(_: ActionState, fd: FormData): Promise<ActionState> {

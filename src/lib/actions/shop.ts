@@ -132,6 +132,36 @@ export async function undoCancel() {
   revalidatePath("/", "layout");
 }
 
+// Add a teammate: no email sending needed. Returns their login + one-time password to hand them.
+export async function addTeammate(_: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await getContext();
+  if (!ctx) return { error: "Sign in first." };
+  const supabase = await createClient();
+  const role = fd.get("role") === "office" ? "office" : "tech";
+  const { data, error } = await supabase.rpc("add_teammate", {
+    p_name: str(fd, "name") ?? "",
+    p_email: str(fd, "email") ?? "",
+    p_role: role,
+  });
+  if (error) return { error: friendly(error) };
+  const login = data as { email: string; password: string };
+  revalidatePath("/account");
+  revalidatePath("/settings");
+  return {
+    ok: "Teammate added.",
+    text: `Your Topknot login for ${ctx.shop.name}:\nGo to https://app.topknottrades.com/login\nEmail: ${login.email}\nPassword: ${login.password}\n\nChange the password on your Account page once you're in.`,
+  };
+}
+
+export async function changeMyPassword(_: ActionState, fd: FormData): Promise<ActionState> {
+  const pw = (fd.get("password") as string) ?? "";
+  if (pw.length < 8) return { error: "Use at least 8 characters." };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.updateUser({ password: pw });
+  if (error) return { error: friendly(error) };
+  return { ok: "Password changed." };
+}
+
 export async function removeTeammate(fd: FormData) {
   const supabase = await createClient();
   await supabase.rpc("remove_teammate", { p_user: fd.get("user") as string });

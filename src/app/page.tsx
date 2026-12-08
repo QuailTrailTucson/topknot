@@ -26,6 +26,7 @@ export default async function Welcome() {
           <Link href="/signup" className="btn-main sm:w-auto">Create your shop</Link>
           <Link href="/login" className="btn-ghost sm:w-auto">Enter your shop</Link>
         </div>
+        <p className="mt-4"><Link className="link" href="/demo">Just looking? Try the demo →</Link></p>
         <p className="muted mt-8 max-w-xl">
           Every price, right here: Lite $45/mo with 2 users. Pro $150/mo with 10 users. Extra users $15/mo each. First 25
           founding shops pay $20 or $75, locked in. 14 days free, no card. Month to month.

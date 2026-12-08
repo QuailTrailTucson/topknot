@@ -3,17 +3,33 @@ import { requireShop } from "@/lib/context";
 import { createClient } from "@/lib/supabase/server";
 import { Badge, Empty, PageHead, Stat } from "@/components/ui";
 import { JobForm } from "@/components/forms";
-import { money, when } from "@/lib/labels";
+import { money } from "@/lib/labels";
+import { JOB_STATUS_ES, chrome, pick, whenLang } from "@/lib/i18n";
+import { JOB_STATUS_LABEL } from "@/lib/labels";
 
 export const metadata = { title: "Dashboard" };
 
 function dayBounds(tz: string) {
-  const ymd = new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
-  return ymd; // YYYY-MM-DD in the shop's time zone
+  return new Intl.DateTimeFormat("en-CA", { timeZone: tz }).format(new Date());
 }
 
 export default async function Dashboard() {
   const { shop, profile } = await requireShop();
+  const lang = profile.language;
+  const C = chrome(lang);
+  const T = pick(lang, {
+    en: {
+      hi: "Hi", unpaid: "Unpaid invoices", open: "open", collected: "Collected this month", openEst: "Open estimates",
+      waiting: "waiting on a yes", today: "Today", allJobs: "All jobs", nothingToday: "Nothing on the schedule today.",
+      book: "Book a job", addFirst: "Add a customer first.", goCustomers: "Go to customers", noCustomer: "No customer",
+    },
+    es: {
+      hi: "Hola", unpaid: "Facturas sin pagar", open: "abiertas", collected: "Cobrado este mes", openEst: "Cotizaciones abiertas",
+      waiting: "esperando un sí", today: "Hoy", allJobs: "Todos los trabajos", nothingToday: "No hay nada en la agenda hoy.",
+      book: "Agendar trabajo", addFirst: "Primero agrega un cliente.", goCustomers: "Ir a clientes", noCustomer: "Sin cliente",
+    },
+  });
+
   const supabase = await createClient();
   const today = dayBounds(shop.time_zone);
   const start = new Date(`${today}T00:00:00`);
@@ -36,23 +52,24 @@ export default async function Dashboard() {
   );
   const sum = (rows: { total: number }[] | null) => (rows ?? []).reduce((s, r) => s + Number(r.total), 0);
   const estValue = (openEst.data ?? []).reduce((s, e) => s + Number(e.better_price ?? e.good_price ?? e.best_price ?? 0), 0);
+  const statusLabel = (s: string) => (lang === "es" ? JOB_STATUS_ES[s] : JOB_STATUS_LABEL[s]) ?? s;
 
   return (
     <>
-      <PageHead title={`Hi ${profile.name?.split(" ")[0] ?? "there"}`} eyebrow={shop.name} />
+      <PageHead title={`${T.hi} ${profile.name?.split(" ")[0] ?? ""}`} eyebrow={shop.name} />
       <div className="mb-6 grid gap-3 sm:grid-cols-3">
-        <Stat label="Unpaid invoices" value={money(sum(unpaid.data))} note={`${unpaid.data?.length ?? 0} open`} />
-        <Stat label="Collected this month" value={money(sum(paidMonth.data))} />
-        <Stat label="Open estimates" value={money(estValue)} note={`${openEst.data?.length ?? 0} waiting on a yes`} />
+        <Stat label={T.unpaid} value={money(sum(unpaid.data))} note={`${unpaid.data?.length ?? 0} ${T.open}`} />
+        <Stat label={T.collected} value={money(sum(paidMonth.data))} />
+        <Stat label={T.openEst} value={money(estValue)} note={`${openEst.data?.length ?? 0} ${T.waiting}`} />
       </div>
 
       <section className="card mb-6">
         <div className="mb-2 flex items-center justify-between">
-          <h2>Today</h2>
-          <Link className="link text-sm" href="/jobs">All jobs</Link>
+          <h2>{T.today}</h2>
+          <Link className="link text-sm" href="/jobs">{T.allJobs}</Link>
         </div>
         {todayJobs.length === 0 ? (
-          <Empty>Nothing on the schedule today.</Empty>
+          <Empty>{T.nothingToday}</Empty>
         ) : (
           <ul>
             {todayJobs.map((j) => (
@@ -60,12 +77,12 @@ export default async function Dashboard() {
                 <div>
                   <div className="font-semibold">{j.name}</div>
                   <div className="text-xs font-bold tracking-wide text-green">
-                    {when(j.start_at, shop.time_zone)} · {(j.customers as { name: string } | null)?.name ?? "No customer"} · {(j.technicians as { name: string } | null)?.name ?? "Unassigned"}
+                    {whenLang(lang, j.start_at, shop.time_zone)} · {(j.customers as { name: string } | null)?.name ?? T.noCustomer} · {(j.technicians as { name: string } | null)?.name ?? C.unassigned}
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
                   <span className="font-semibold">{money(j.total)}</span>
-                  <Badge kind={j.status} />
+                  <Badge kind={j.status}>{statusLabel(j.status)}</Badge>
                 </div>
               </li>
             ))}
@@ -74,11 +91,12 @@ export default async function Dashboard() {
       </section>
 
       <section className="card">
-        <h2 className="mb-3">Book a job</h2>
+        <h2 className="mb-3">{T.book}</h2>
         {(customers.data?.length ?? 0) === 0 ? (
-          <p>Add a customer first. <Link className="link" href="/customers">Go to customers</Link></p>
+          <p>{T.addFirst} <Link className="link" href="/customers">{T.goCustomers}</Link></p>
         ) : (
           <JobForm
+            lang={lang}
             customers={customers.data ?? []}
             techs={techs.data ?? []}
             jobTypes={jobTypes.data ?? []}

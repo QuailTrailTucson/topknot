@@ -16,8 +16,12 @@ export async function openDemo(_: ActionState, fd: FormData): Promise<ActionStat
   const { data, error } = await supabase.rpc("open_demo", { p_pack: pack as Database["public"]["Enums"]["pack"] });
   if (error) return { error: friendly(error) };
   const login = data as { email: string; password: string };
-  const { error: signInErr } = await supabase.auth.signInWithPassword(login);
+  const { data: signedIn, error: signInErr } = await supabase.auth.signInWithPassword(login);
   if (signInErr) return { error: "The demo shop was made but sign-in hiccuped. Try again." };
+  // Keep the visitor's language inside the demo shop
+  if (str(fd, "lang") === "es" && signedIn.user) {
+    await supabase.from("profiles").update({ language: "es" }).eq("id", signedIn.user.id);
+  }
   redirect("/dashboard");
 }
 
@@ -34,7 +38,7 @@ export async function submitBooking(_: ActionState, fd: FormData): Promise<Actio
     p_start: localToIso(str(fd, "start_at"), "America/Phoenix") ?? "",
   });
   if (error) return { error: friendly(error) };
-  return { ok: "Booked! The shop will confirm with you shortly." };
+  return { ok: str(fd, "lang") === "es" ? "¡Agendado! El negocio te confirma pronto." : "Booked! The shop will confirm with you shortly." };
 }
 
 // Customer picks Good/Better/Best from the estimate link. The database checks the token.
@@ -46,5 +50,5 @@ export async function chooseOption(_: ActionState, fd: FormData): Promise<Action
   });
   if (error) return { error: friendly(error) };
   revalidatePath("/review_estimate");
-  return { ok: "Got it. Thanks!" };
+  return { ok: fd.get("lang") === "es" ? "Listo. ¡Gracias!" : "Got it. Thanks!" };
 }

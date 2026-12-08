@@ -28,12 +28,13 @@ export async function signUp(_: ActionState, fd: FormData): Promise<ActionState>
   if (!name || !shopName || !email) return { error: "Fill in your name, shop name and email." };
   if (password.length < 8) return { error: "Use a password with at least 8 characters." };
 
+  const lang = str(fd, "lang") === "es" ? "es" : "en";
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
-      data: { name, shop_name: shopName },
+      data: { name, shop_name: shopName, language: lang },
       emailRedirectTo: `${await origin()}/auth/callback?next=/plan`,
     },
   });

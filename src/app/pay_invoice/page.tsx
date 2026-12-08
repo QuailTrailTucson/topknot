@@ -31,7 +31,7 @@ export default async function PayInvoice({ searchParams }: PageProps<"/pay_invoi
 
   return (
     <>
-      <BrandBand logo={inv?.shop_logo} href={`/pay_invoice?token=${token}`} />
+      <BrandBand logo={inv?.shop_logo} href={`/pay_invoice?token=${token}${es ? "&lang=es" : ""}`} lang={es ? "es" : "en"} />
       <Narrow>
         {!inv ? (
           <>

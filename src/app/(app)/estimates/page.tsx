@@ -3,7 +3,7 @@ import { requireShop, featureOn } from "@/lib/context";
 import { createClient } from "@/lib/supabase/server";
 import { Badge, Empty, PageHead } from "@/components/ui";
 import { ActionForm } from "@/components/action-form";
-import { bookFromEstimate, markEstimate, saveEstimate } from "@/lib/actions/work";
+import { bookFromEstimate, logFollowup, markEstimate, saveEstimate } from "@/lib/actions/work";
 import { money } from "@/lib/labels";
 import { chrome, OPTION_ES, pick, whenLang } from "@/lib/i18n";
 
@@ -22,11 +22,17 @@ export default async function Estimates() {
     en: { title: "Estimates", add: "+ New estimate", what: "What's it for?", ph: "New AC system", includes: "What", includes2: "includes",
       price: "Price ($)", techOpt: "Tech (optional)", save: "Save estimate", none: "No estimates yet.",
       open: "Open", lost: "Lost", sold: "Sold", markSold: "Sold:", markLost: "Lost", reopen: "Reopen",
-      booked: "Booked for", book: "Book the job", bookIt: "Book it" },
+      booked: "Booked for", book: "Book the job", bookIt: "Book it",
+      followup: "Log a follow-up", followupBtn: "Log it", note: "Note (optional)",
+      call: "Call", text: "Text", emailM: "Email",
+      followups: (n: number, m: string) => `Followed up ${n} time${n === 1 ? "" : "s"}${m ? ` · last by ${m}` : ""}` },
     es: { title: "Cotizaciones", add: "+ Nueva cotización", what: "¿Para qué es?", ph: "Sistema de clima nuevo", includes: "Qué incluye", includes2: "",
       price: "Precio ($)", techOpt: "Técnico (opcional)", save: "Guardar cotización", none: "Todavía no hay cotizaciones.",
       open: "Abierta", lost: "Perdida", sold: "Vendida", markSold: "Vendida:", markLost: "Perdida", reopen: "Reabrir",
-      booked: "Agendado para", book: "Agendar el trabajo", bookIt: "Agendar" },
+      booked: "Agendado para", book: "Agendar el trabajo", bookIt: "Agendar",
+      followup: "Registrar seguimiento", followupBtn: "Registrar", note: "Nota (opcional)",
+      call: "Llamada", text: "Mensaje", emailM: "Correo",
+      followups: (n: number, m: string) => `${n} seguimiento${n === 1 ? "" : "s"}${m ? ` · último por ${m}` : ""}` },
   });
 
   const supabase = await createClient();
@@ -112,6 +118,25 @@ export default async function Estimates() {
                       </ActionForm>
                     )}
                   </div>
+                  {e.status === "open" && (
+                    <details className="mt-2">
+                      <summary className="cursor-pointer text-sm font-semibold text-green">
+                        {T.followup}{(e.followup_count ?? 0) > 0 ? ` · ${T.followups(e.followup_count ?? 0, e.followup_method ? ({ call: T.call, text: T.text, email: T.emailM })[e.followup_method] ?? "" : "")}` : ""}
+                      </summary>
+                      <ActionForm action={logFollowup} submit={T.followupBtn} workingLabel={C.working} submitClass="btn-ghost min-h-9" className="mt-2" resetOnOk
+                        textLabels={{ title: C.textForCustomer, sms: C.textFromPhone, copy: C.copy }}>
+                        <input type="hidden" name="id" value={e.id} />
+                        <div className="grid gap-2 sm:grid-cols-2">
+                          <select className="input" name="method" defaultValue="call">
+                            <option value="call">{T.call}</option>
+                            <option value="text">{T.text}</option>
+                            <option value="email">{T.emailM}</option>
+                          </select>
+                          <input className="input" name="note" placeholder={T.note} />
+                        </div>
+                      </ActionForm>
+                    </details>
+                  )}
                   {e.status === "sold" && (job ? (
                     <p className="mt-2 text-sm font-semibold text-green">{T.booked} {whenLang(lang, job.start_at, shop.time_zone)}</p>
                   ) : (

@@ -19,12 +19,16 @@ export default async function Memberships() {
       proBody: "Plans your customers pay for monthly or yearly, with perks and included visits. Want to try Pro?",
       proBtn: "Ask about Pro", plans: "Plans", addPlan: "Add plan", planName: "Priority Club", pricePh: "Price $/mo",
       perksPh: "Perks (priority scheduling, 10% off...)", visitsPh: "Included visits (2 tune-ups a year...)",
-      members: "Members", noMembers: "No members yet.", addMember: "Add member", plan: "Plan", renews: "renews", mo: "/mo" },
+      members: "Members", noMembers: "No members yet.", addMember: "Add member", plan: "Plan", renews: "renews", mo: "/mo",
+      remind: "Text renewal reminder",
+      remindBody: (first: string, plan: string, shopName: string, date: string) => `Hi ${first}! Your ${plan} membership with ${shopName} renews on ${date}. Questions? Just reply here.` },
     es: { title: "Membresías", proTitle: "Las membresías son de Pro",
       proBody: "Planes que tus clientes pagan cada mes o año, con beneficios y visitas incluidas. ¿Quieres probar Pro?",
       proBtn: "Preguntar por Pro", plans: "Planes", addPlan: "Agregar plan", planName: "Club Prioridad", pricePh: "Precio $/mes",
       perksPh: "Beneficios (prioridad al agendar, 10% de descuento...)", visitsPh: "Visitas incluidas (2 afinaciones al año...)",
-      members: "Miembros", noMembers: "Todavía no hay miembros.", addMember: "Agregar miembro", plan: "Plan", renews: "renueva", mo: "/mes" },
+      members: "Miembros", noMembers: "Todavía no hay miembros.", addMember: "Agregar miembro", plan: "Plan", renews: "renueva", mo: "/mes",
+      remind: "Mandar recordatorio de renovación",
+      remindBody: (first: string, plan: string, shopName: string, date: string) => `¡Hola ${first}! Tu membresía ${plan} con ${shopName} se renueva el ${date}. ¿Preguntas? Respóndenos por aquí.` },
   });
   const supabase = await createClient();
   const [{ data: plans }, { data: members }, customers] = await Promise.all([
@@ -71,12 +75,21 @@ export default async function Memberships() {
           <h2 className="mb-3">{T.members}</h2>
           {(members?.length ?? 0) === 0 ? <Empty>{T.noMembers}</Empty> : (
             <ul className="mb-3">
-              {members!.map((m) => (
-                <li key={m.id} className="table-row">
-                  <span><b>{(m.customers as { name: string } | null)?.name}</b><span className="muted"> · {(m.membership_plans as { name: string } | null)?.name}</span></span>
-                  <span className="muted">{m.renews_on ? `${T.renews} ${m.renews_on}` : ""}</span>
-                </li>
-              ))}
+              {members!.map((m) => {
+                const cust = m.customers as { name: string; phone: string | null } | null;
+                const plan = m.membership_plans as { name: string } | null;
+                return (
+                  <li key={m.id} className="table-row">
+                    <span><b>{cust?.name}</b><span className="muted"> · {plan?.name}</span></span>
+                    <span className="flex items-center gap-2">
+                      <span className="muted">{m.renews_on ? `${T.renews} ${m.renews_on}` : ""}</span>
+                      {cust?.phone && m.renews_on && (
+                        <a className="btn-ghost min-h-9" href={`sms:${cust.phone}?&body=${encodeURIComponent(T.remindBody(cust.name.split(" ")[0], plan?.name ?? "", shop.short_name ?? shop.name, m.renews_on))}`}>{T.remind}</a>
+                      )}
+                    </span>
+                  </li>
+                );
+              })}
             </ul>
           )}
           <ActionForm action={addMember} submit={T.addMember} workingLabel={C.working} submitClass="btn-ghost" resetOnOk>

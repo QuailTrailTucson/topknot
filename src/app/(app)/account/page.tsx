@@ -5,6 +5,7 @@ import { ActionForm } from "@/components/action-form";
 import { addTeammate, cancelShop, changeMyPassword, changePack, removeTeammate, undoCancel } from "@/lib/actions/shop";
 import { ACCESS_LABEL, CANCEL_REASON_LABEL, money, PACK_LABEL } from "@/lib/labels";
 import { EXPORTS } from "@/lib/exports";
+import { ImportCustomers } from "@/components/import-customers";
 import { chrome, pick, ACCESS_ES, CANCEL_REASON_ES, PACK_ES, ROLE_ES, dayLang } from "@/lib/i18n";
 
 export const metadata = { title: "Account" };
@@ -30,6 +31,7 @@ export default async function Account() {
       addBtn: "Add teammate", name: "Name", theirEmail: "Their email (their login)", roleTech: "Tech", roleOffice: "Office",
       password: "Change my password", passwordBtn: "Change password", passwordPh: "New password (8+ characters)",
       download: "Download your data", downloadNote: "Free, any time. One spreadsheet (CSV) per type, with every record your shop has.",
+      bring: "Bring your customers", bringNote: "Coming from Jobber, Housecall Pro, QuickBooks or a spreadsheet? Import your customer list here.",
       trade: "Your trade", tradeNote: "Changes which screens and visit fields you see. Old records stay.",
       changeTrade: "Change trade", tradeConfirm: "Change your shop's trade?",
       coop: "Flying the coop",
@@ -47,6 +49,7 @@ export default async function Account() {
       addBtn: "Agregar", name: "Nombre", theirEmail: "Su correo (su login)", roleTech: "Técnico", roleOffice: "Oficina",
       password: "Cambiar mi contraseña", passwordBtn: "Cambiar contraseña", passwordPh: "Nueva contraseña (8+ caracteres)",
       download: "Descarga tus datos", downloadNote: "Gratis, cuando quieras. Una hoja de cálculo (CSV) por tipo, con todos los registros de tu negocio.",
+      bring: "Trae a tus clientes", bringNote: "¿Vienes de Jobber, Housecall Pro, QuickBooks o una hoja de cálculo? Importa tu lista de clientes aquí.",
       trade: "Tu oficio", tradeNote: "Cambia qué pantallas y campos de visita ves. Los registros viejos se quedan.",
       changeTrade: "Cambiar oficio", tradeConfirm: "¿Cambiar el oficio de tu negocio?",
       coop: "Dejar el nido",
@@ -124,6 +127,14 @@ export default async function Account() {
           ))}
         </div>
       </section>
+
+      {isOwner && (
+        <section className="card mb-5 max-w-3xl">
+          <h2 className="mb-1">{T.bring}</h2>
+          <p className="muted mb-3">{T.bringNote}</p>
+          <ImportCustomers lang={lang} shopName={shop.name} />
+        </section>
+      )}
 
       {isOwner && (
         <section className="card mb-5 max-w-3xl">

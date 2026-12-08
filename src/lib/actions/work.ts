@@ -162,6 +162,28 @@ export async function markEstimate(_: ActionState, fd: FormData): Promise<Action
   return { ok: status === "sold" ? "Marked sold." : status === "lost" ? "Marked lost." : "Reopened." };
 }
 
+// Log a follow-up on an estimate (count, method, note) and hand back the options
+// text so it can be re-sent from the phone.
+export async function logFollowup(_: ActionState, fd: FormData): Promise<ActionState> {
+  await requireShop();
+  const id = str(fd, "id");
+  if (!id) return { error: "Missing estimate." };
+  const method = (str(fd, "method") ?? "call") as Enums["followup_method"];
+  const supabase = await createClient();
+  const { data: est, error: readErr } = await supabase
+    .from("estimates").select("followup_count, customers(phone)").eq("id", id).single();
+  if (readErr) return { error: friendly(readErr) };
+  const { error } = await supabase
+    .from("estimates")
+    .update({ followup_count: (est.followup_count ?? 0) + 1, followup_method: method, followup_note: str(fd, "note") })
+    .eq("id", id);
+  if (error) return { error: friendly(error) };
+  revalidatePath("/estimates");
+  const { data: text } = await supabase.rpc("estimate_text", { p_estimate: id });
+  const phone = (est.customers as { phone: string | null } | null)?.phone;
+  return { ok: "Follow-up logged.", text: text ?? undefined, sms: text ? smsLink(phone, text) : undefined };
+}
+
 export async function bookFromEstimate(_: ActionState, fd: FormData): Promise<ActionState> {
   const { shop } = await requireShop();
   const start = localToIso(str(fd, "start_at"), shop.time_zone);

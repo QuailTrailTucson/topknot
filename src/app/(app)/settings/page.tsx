@@ -4,7 +4,7 @@ import { Logo, PageHead } from "@/components/ui";
 import { ActionForm } from "@/components/action-form";
 import { removeLogo, saveShopSettings, sendFeedback, setCardPay, toggleFeature, uploadLogo } from "@/lib/actions/shop";
 import { addJobType, addTechnician } from "@/lib/actions/work";
-import { FEATURE_LABEL } from "@/lib/labels";
+import { FEATURE_LABEL, money } from "@/lib/labels";
 import { chrome, pick, FEATURE_ES } from "@/lib/i18n";
 import type { Feature } from "@/lib/context";
 
@@ -33,6 +33,15 @@ export default async function Settings() {
       techs: "Techs", noTechs: "No techs yet. Add yourself if you run the jobs.", inactive: "Inactive",
       addTech: "Add tech", techName: "Name", trade: "Trade (optional)", license: "License # (optional)",
       jobTypes: "Job types", noneYet: "None yet.", addJobType: "Add job type", jobTypePh: "Service call",
+      docs: "Customer documents", docsNote: "A quick look at what your customers get, using your settings. Nothing is created or sent.",
+      previewInv: "Preview an invoice", previewEst: "Preview an estimate", billTo: "Bill to: Jane Sample, 123 Main St",
+      invNo: "Invoice #1042", lineService: "Service visit", lineLabor: "Labor, 1 hour", lineMaterials: "Materials",
+      subtotal: "Subtotal", taxLbl: "Tax", totalLbl: "Total",
+      dueIn: (n: number) => (n > 0 ? `Due within ${n} days` : "Due on receipt"),
+      payCard: "Your customer gets a link to pay by card online.",
+      payDirect: (s: string) => `Pay ${s} directly. Cash, check, or however you usually pay us.`,
+      estFor: "Estimate for Jane Sample", estNote: "Your customer taps one to approve it.",
+      estGoodD: "Gets the job done", estBetterD: "Most popular", estBestD: "The works",
       feedback: "Suggest a feature or report a bug", feedbackNote: "Tell us what you need or what went wrong. We read every one.",
       suggest: "Suggest a feature", bug: "Report a bug", sendIt: "Send it",
       feedbackPh: "What's the idea, or what did you tap and what did you expect?" },
@@ -54,6 +63,15 @@ export default async function Settings() {
       techs: "Técnicos", noTechs: "Todavía no hay técnicos. Agrégate tú si haces los trabajos.", inactive: "Inactivo",
       addTech: "Agregar técnico", techName: "Nombre", trade: "Oficio (opcional)", license: "Núm. de licencia (opcional)",
       jobTypes: "Tipos de trabajo", noneYet: "Ninguno todavía.", addJobType: "Agregar tipo", jobTypePh: "Visita de servicio",
+      docs: "Documentos del cliente", docsNote: "Un vistazo a lo que reciben tus clientes, con tu configuración. No se crea ni se manda nada.",
+      previewInv: "Ver una factura de muestra", previewEst: "Ver una cotización de muestra", billTo: "Facturar a: Jane Sample, 123 Main St",
+      invNo: "Factura #1042", lineService: "Visita de servicio", lineLabor: "Mano de obra, 1 hora", lineMaterials: "Materiales",
+      subtotal: "Subtotal", taxLbl: "Impuesto", totalLbl: "Total",
+      dueIn: (n: number) => (n > 0 ? `Vence en ${n} días` : "Se paga al recibirla"),
+      payCard: "Tu cliente recibe un link para pagar con tarjeta en línea.",
+      payDirect: (s: string) => `Paga a ${s} directamente. Efectivo, cheque, o como siempre nos pagas.`,
+      estFor: "Cotización para Jane Sample", estNote: "Tu cliente toca una opción para aprobarla.",
+      estGoodD: "Cumple con el trabajo", estBetterD: "La más pedida", estBestD: "Con todo",
       feedback: "Sugiere algo o reporta un problema", feedbackNote: "Dinos qué necesitas o qué salió mal. Leemos todos.",
       suggest: "Sugerir una función", bug: "Reportar un problema", sendIt: "Mandar",
       feedbackPh: "¿Cuál es la idea, o qué tocaste y qué esperabas que pasara?" },
@@ -162,6 +180,62 @@ export default async function Settings() {
           )}
         </div>
         <p className="muted mt-2">{T.logoNote}</p>
+      </section>
+
+      <section className="card mb-5 max-w-3xl">
+        <h2 className="mb-1">{T.docs}</h2>
+        <p className="muted mb-3">{T.docsNote}</p>
+        {(() => {
+          const rate = Number(shop.default_tax_rate ?? 0);
+          const sub = 254;
+          const tax = Math.round(sub * rate) / 100;
+          const pays = [
+            shop.zelle && `Zelle: ${shop.zelle}`, shop.cash_app && `Cash App: ${shop.cash_app}`,
+            shop.venmo && `Venmo: ${shop.venmo}`, shop.other_pay_link,
+          ].filter(Boolean) as string[];
+          return (
+            <div className="flex flex-col gap-3">
+              <details>
+                <summary className="cursor-pointer font-semibold text-green">{T.previewInv}</summary>
+                <div className="mt-3 max-w-md rounded-lg border border-sand-dark bg-cream p-4">
+                  <div className="mb-2 flex items-center gap-3"><Logo size={44} src={shop.logo_path} /><b className="font-display text-lg">{shop.name}</b></div>
+                  <div className="font-semibold">{T.invNo}</div>
+                  <div className="muted mb-2">{T.billTo}</div>
+                  <ul className="text-sm">
+                    <li className="flex justify-between border-t border-sand-dark py-1"><span>{T.lineService}</span><span>{money(89)}</span></li>
+                    <li className="flex justify-between border-t border-sand-dark py-1"><span>{T.lineLabor}</span><span>{money(120)}</span></li>
+                    <li className="flex justify-between border-t border-sand-dark py-1"><span>{T.lineMaterials}</span><span>{money(45)}</span></li>
+                    <li className="flex justify-between border-t border-sand-dark py-1"><span>{T.subtotal}</span><span>{money(sub)}</span></li>
+                    <li className="flex justify-between py-1"><span>{T.taxLbl} ({rate}%)</span><span>{money(tax)}</span></li>
+                    <li className="flex justify-between border-t-2 border-navy py-1 font-bold"><span>{T.totalLbl}</span><span>{money(sub + tax)}</span></li>
+                  </ul>
+                  <div className="mt-2 text-sm font-semibold">{T.dueIn(shop.invoice_due_days ?? 0)}</div>
+                  <p className="muted mt-2 text-sm">{shop.online_payments_on ? T.payCard : T.payDirect(shop.short_name ?? shop.name)}</p>
+                  {pays.length > 0 && <p className="muted text-sm">{pays.join(" · ")}</p>}
+                  {(shop.customer_phone || shop.customer_email) && (
+                    <p className="muted text-sm">{[shop.customer_phone, shop.customer_email].filter(Boolean).join(" · ")}</p>
+                  )}
+                </div>
+              </details>
+              <details>
+                <summary className="cursor-pointer font-semibold text-green">{T.previewEst}</summary>
+                <div className="mt-3 max-w-md rounded-lg border border-sand-dark bg-cream p-4">
+                  <div className="mb-2 flex items-center gap-3"><Logo size={44} src={shop.logo_path} /><b className="font-display text-lg">{shop.name}</b></div>
+                  <div className="mb-2 font-semibold">{T.estFor}</div>
+                  <div className="grid gap-2">
+                    {([["Básico", "Good", 189, T.estGoodD], ["Mejor", "Better", 289, T.estBetterD], ["Premium", "Best", 449, T.estBestD]] as const).map(([es, en, p, d]) => (
+                      <div key={en} className="rounded-lg border border-sand-dark bg-sand-light p-2 text-sm">
+                        <b>{lang === "es" ? es : en} · {money(p)}</b>
+                        <div className="muted">{d}</div>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="muted mt-2 text-sm">{T.estNote}</p>
+                </div>
+              </details>
+            </div>
+          );
+        })()}
       </section>
 
       <section className="card mb-5 max-w-3xl">

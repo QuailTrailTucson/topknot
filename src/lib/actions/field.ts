@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireShop } from "@/lib/context";
 import { VISIT_FIELDS } from "@/lib/packs";
 import { smsLink } from "@/lib/labels";
-import { friendly, num, str, type ActionState } from "./result";
+import { friendly, localToIso, num, str, type ActionState } from "./result";
 
 // Log a visit (records page / job screen). If a plan is picked, finishes the recurring visit too.
 export async function logVisit(_: ActionState, fd: FormData): Promise<ActionState> {
@@ -146,20 +146,35 @@ export async function addMember(_: ActionState, fd: FormData): Promise<ActionSta
   return { ok: "Member added." };
 }
 
-// Seasons (lighting)
+// Seasons (lighting). Saving a season with a takedown date also books the takedown job.
 export async function saveSeason(_: ActionState, fd: FormData): Promise<ActionState> {
   const { shop } = await requireShop();
   const customer = str(fd, "customer_id");
   if (!customer) return { error: "Pick a customer." };
+  const takedown = str(fd, "takedown_on");
   const supabase = await createClient();
   const { error } = await supabase.from("seasons").insert({
     shop_id: shop.id, customer_id: customer,
-    install_on: str(fd, "install_on"), takedown_on: str(fd, "takedown_on"),
+    install_on: str(fd, "install_on"), takedown_on: takedown,
     roofline: str(fd, "roofline"), storage: str(fd, "storage"),
   });
   if (error) return { error: friendly(error) };
+  if (takedown) {
+    const hour = String(shop.default_start_hour ?? 8).padStart(2, "0");
+    await supabase.from("jobs").insert({
+      shop_id: shop.id,
+      name: "Light takedown",
+      customer_id: customer,
+      status: "scheduled",
+      start_at: localToIso(`${takedown}T${hour}:00`, shop.time_zone),
+      duration_hours: Number(shop.default_job_hours ?? 1),
+      total: 0,
+    });
+    revalidatePath("/jobs");
+    revalidatePath("/dashboard");
+  }
   revalidatePath("/seasons");
-  return { ok: "Season added." };
+  return { ok: takedown ? "Season added and the takedown job is booked." : "Season added." };
 }
 
 export async function markRebooked(fd: FormData) {

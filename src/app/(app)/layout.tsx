@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireShop, featureOn } from "@/lib/context";
+import { requireShop, featureOn, packHas } from "@/lib/context";
 import { Logo, Wordmark } from "@/components/ui";
 import { Nav, type NavItem } from "@/components/nav";
 import { logOut } from "@/lib/actions/auth";
@@ -10,10 +10,18 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const { shop, profile } = ctx;
 
   const items: NavItem[] = [{ href: "/dashboard", label: "Dashboard" }];
+  if (featureOn(shop, "dispatch")) items.push({ href: "/dispatch", label: "Dispatch" });
   items.push({ href: "/jobs", label: "Jobs" });
   items.push({ href: "/customers", label: "Customers" });
   if (featureOn(shop, "estimates")) items.push({ href: "/estimates", label: "Estimates" });
   items.push({ href: "/invoices", label: "Invoices" });
+  if (featureOn(shop, "pricebook")) items.push({ href: "/pricebook", label: "Pricebook" });
+  if (packHas(shop.pack, "routes") && featureOn(shop, "routes")) items.push({ href: "/routes", label: "Routes" });
+  if (packHas(shop.pack, "records") && featureOn(shop, "records")) items.push({ href: "/records", label: "Service records" });
+  if (featureOn(shop, "memberships")) items.push({ href: "/memberships", label: "Memberships" });
+  if (packHas(shop.pack, "seasons") && featureOn(shop, "seasons")) items.push({ href: "/seasons", label: "Seasons" });
+  if (featureOn(shop, "reports")) items.push({ href: "/reports", label: "Reports" });
+  if (featureOn(shop, "tech_app")) items.push({ href: "/tech", label: "Tech view" });
   items.push({ href: "/settings", label: "Settings" });
   items.push({ href: "/account", label: "Account" });
   if (profile.is_admin) items.push({ href: "/admin", label: "Admin" });

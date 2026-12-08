@@ -3,7 +3,23 @@
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import type { Database } from "@/lib/database.types";
-import { friendly, type ActionState } from "./result";
+import { friendly, localToIso, str, type ActionState } from "./result";
+
+// Public booking form. Times are read in Arizona time (the shop confirms the exact slot anyway).
+export async function submitBooking(_: ActionState, fd: FormData): Promise<ActionState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("submit_booking", {
+    p_shop: String(fd.get("shop") ?? ""),
+    p_name: str(fd, "name") ?? "",
+    p_phone: str(fd, "phone") ?? "",
+    p_email: str(fd, "email") ?? "",
+    p_address: str(fd, "address") ?? "",
+    p_details: str(fd, "details") ?? "",
+    p_start: localToIso(str(fd, "start_at"), "America/Phoenix") ?? "",
+  });
+  if (error) return { error: friendly(error) };
+  return { ok: "Booked! The shop will confirm with you shortly." };
+}
 
 // Customer picks Good/Better/Best from the estimate link. The database checks the token.
 export async function chooseOption(_: ActionState, fd: FormData): Promise<ActionState> {

@@ -94,7 +94,9 @@ export default async function Settings() {
             );
           })}
         </ul>
-        <p className="muted mt-3">Not built in the new app yet: dispatch board, pricebook, memberships, reports, tech app, routes, service records, booking and seasons. Your switches are saved for when they are.</p>
+        {packHas(shop.pack, "booking") && (
+          <p className="muted mt-3">Your public booking link: <span className="break-all font-semibold text-green">https://app.topknottrades.com/booking?shop={shop.id}</span></p>
+        )}
       </section>
 
       <section className="card mb-5 max-w-3xl">

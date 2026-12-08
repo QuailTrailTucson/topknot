@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Topknot
 
-## Getting Started
+CRM for trades and home-service shops, by Quail Trail. Next.js web app (phone-first, installable to the home screen) on Supabase.
 
-First, run the development server:
+- Database, logins, security rules and server logic: Supabase project **Topknot** (`ubchwomtburslefaxnqu`). See the project doc `claude/topknot-supabase-build.md`.
+- Screens: this repo. Hosted on Vercel.
+
+## Run it locally
 
 ```bash
+npm install
+cp .env.example .env.local   # Supabase URL + publishable key (safe to share; the database rules do the protecting)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Put it on Vercel
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Import this GitHub repo in Vercel (framework: Next.js, no other settings).
+2. Add the two environment variables from `.env.example`.
+3. Deploy. Vercel gives you a `*.vercel.app` address to test on.
+4. When you're ready to leave Bubble: in Vercel → Domains, add `app.topknottrades.com`, then at Porkbun change the `app` CNAME from `app.bubble.io` to the value Vercel shows.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Supabase settings to set by hand (Authentication → URL Configuration)
 
-## Learn More
+- **Site URL:** your Vercel address now, `https://app.topknottrades.com` after the move.
+- **Redirect URLs:** add `https://<your-vercel-address>/auth/callback` and `https://app.topknottrades.com/auth/callback`.
+- **Email confirmation:** on or off, your call. The app handles both (if on, the shop is made when they click the email link).
 
-To learn more about Next.js, take a look at the following resources:
+## Make yourself the admin
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Sign up once, then in Supabase → SQL editor:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```sql
+update profiles set is_admin = true
+where id = (select id from auth.users where email = 'YOUR LOGIN EMAIL');
+```
 
-## Deploy on Vercel
+## What's built
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Welcome, sign up, log in, password reset, pick your plan, paused page, dashboard, jobs (status steps + invoice on complete), customers, estimates (Good/Better/Best, sold/lost, book the job), invoices (lines, tax, record payment, reminder text), settings (shop defaults, contact and pay lines, feature switches, logo, techs, job types, feedback), account (plan, team, CSV export, change trade, cancel/undo), admin (shops, status, plan, prices), public pay page and estimate review page.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Not built yet
+
+Dispatch board, routes, service records, memberships, pricebook page, seasons, reports, tech app, public booking page, demo, teammate invites, Spanish, sending queued emails and texts, Bubble data import.

@@ -1,26 +1,56 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Topknot design system (claude/covey-design-system.md) */
+@theme {
+  --color-navy: #1b2a41;
+  --color-green: #4a6741;
+  --color-cream: #fffdf8;
+  --color-ink: #3b2f26;
+  --color-gold: #b8862b;
+  --color-adobe: #a4412d;
+  --color-sand-light: #f7f0e3;
+  --color-sand: #f3e3c2;
+  --color-sand-dark: #e3d3b5;
+  --color-sage: #a3b18a;
+  --color-green-tint: #e4ebdb;
+  --color-adobe-tint: #f4ddd5;
+  --color-switch-off: #cfc5b4;
+  --font-display: "Oswald", "Arial Narrow", sans-serif;
+  --font-brand: "Alfa Slab One", serif;
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: linear-gradient(180deg, #fffdf8 0%, #f7f0e3 100%) fixed;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.45;
 }
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  color: var(--color-green);
+  letter-spacing: 0.01em;
+}
+h1 { font-size: 1.9rem; line-height: 1.15; }
+h2 { font-size: 1.4rem; line-height: 1.2; }
+h3 { font-size: 1.15rem; line-height: 1.25; }
+
+@utility card { @apply rounded-xl border border-sand-dark bg-sand-light p-4; }
+@utility label { @apply mb-1 block font-display text-sm font-medium tracking-wide text-ink; }
+@utility eyebrow { @apply font-display text-xs font-semibold uppercase tracking-[0.12em] text-green; }
+@utility muted { @apply text-sm text-ink/80; }
+@utility input { @apply w-full rounded-lg border border-sand-dark bg-cream px-3 py-2.5 text-base text-ink outline-none focus:border-green focus:ring-2 focus:ring-green/25; }
+@utility btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 py-2 font-display text-sm font-semibold uppercase tracking-wider transition disabled:cursor-not-allowed disabled:opacity-50; }
+@utility btn-main { @apply btn bg-gold text-navy hover:brightness-105; }
+@utility btn-go { @apply btn bg-green text-cream hover:brightness-110; }
+@utility btn-ghost { @apply btn border border-sand-dark bg-cream text-ink hover:bg-sand-light; }
+@utility btn-danger { @apply btn border border-adobe bg-cream text-adobe hover:bg-adobe-tint; }
+@utility link { @apply font-semibold text-green underline underline-offset-2; }
+@utility table-row { @apply flex flex-wrap items-center justify-between gap-2 border-b border-sand-dark py-3 last:border-b-0; }

@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
+// Every Topknot screen is per-shop and per-login, so pages render fresh on each request.
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  cacheComponents: false,
   turbopack: {
     rules: {
       "*.css": {

@@ -73,7 +73,7 @@ function mapRows(rows: string[][]): ImportRow[] {
 
 const T = {
   en: {
-    pick: "Pick your CSV file", help: "Exports from Jobber, Housecall Pro, QuickBooks or any spreadsheet work. We read it right here in your browser and match up name, phone, email and address.",
+    pick: "Pick your CSV file", help: "An export from your old CRM or any spreadsheet works. We read it right here in your browser and match up name, phone, email and address.",
     found: (n: number) => `Found ${n} customer${n === 1 ? "" : "s"}. First few:`,
     none: "Couldn't find customers in that file. It needs a header row with a name column (or first + last name).",
     import: (n: number) => `Import ${n} customer${n === 1 ? "" : "s"}`,
@@ -81,7 +81,7 @@ const T = {
     name: "Name", phone: "Phone", email: "Email", address: "Address",
   },
   es: {
-    pick: "Elige tu archivo CSV", help: "Sirven los exports de Jobber, Housecall Pro, QuickBooks o cualquier hoja de cálculo. Lo leemos aquí mismo en tu navegador y emparejamos nombre, teléfono, correo y dirección.",
+    pick: "Elige tu archivo CSV", help: "Sirve el export de tu CRM anterior o de cualquier hoja de cálculo. Lo leemos aquí mismo en tu navegador y emparejamos nombre, teléfono, correo y dirección.",
     found: (n: number) => `Encontramos ${n} cliente${n === 1 ? "" : "s"}. Los primeros:`,
     none: "No encontramos clientes en ese archivo. Necesita una fila de encabezados con una columna de nombre (o nombre + apellido).",
     import: (n: number) => `Importar ${n} cliente${n === 1 ? "" : "s"}`,

@@ -64,7 +64,7 @@ export function Stat({ label, value, note }: { label: string; value: string; not
   return (
     <div className="card flex flex-col gap-1.5">
       <span className="eyebrow">{label}</span>
-      <span className="font-display text-3xl font-semibold text-ink">{value}</span>
+      <span className="font-display text-3xl font-semibold text-green">{value}</span>
       {note && <span className="muted">{note}</span>}
     </div>
   );

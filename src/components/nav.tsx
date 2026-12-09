@@ -19,7 +19,7 @@ export function Nav({ items, label = "Sections" }: { items: NavItem[]; label?: s
               <Link
                 href={i.href}
                 className={`block rounded-lg px-3 py-2 font-display text-sm font-medium tracking-wide whitespace-nowrap ${
-                  active ? "bg-green text-cream" : "text-ink hover:bg-sand"
+                  active ? "bg-green text-cream" : "text-green hover:bg-sand"
                 }`}
               >
                 {i.label}

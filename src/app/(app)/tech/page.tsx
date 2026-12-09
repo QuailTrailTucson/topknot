@@ -44,7 +44,7 @@ export default async function TechApp() {
                   <b>{whenLang(lang, j.start_at, shop.time_zone)}</b>
                   <Badge kind={j.status}>{lang === "es" ? JOB_STATUS_ES[j.status] : undefined}</Badge>
                 </div>
-                <div className="my-1 font-display text-xl font-semibold text-ink">{j.name} · {money(j.total)}</div>
+                <div className="my-1 font-display text-xl font-semibold text-green">{j.name} · {money(j.total)}</div>
                 <div className="muted">{cust?.name}{cust?.address ? ` · ${cust.address}` : ""}</div>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {cust?.phone && <a className="btn-ghost" href={`tel:${cust.phone}`}>{C.call}</a>}

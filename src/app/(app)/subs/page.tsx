@@ -9,6 +9,10 @@ import { chrome, pick, whenLang } from "@/lib/i18n";
 
 export const metadata = { title: "Subs" };
 
+function nowMs() {
+  return Date.now();
+}
+
 // Subcontractor oversight for roofing shops: who your subs are, which jobs
 // they're on, what you owe them and what's been paid.
 export default async function Subs() {
@@ -52,11 +56,11 @@ export default async function Subs() {
   const jobs = subJobs ?? [];
   const unpaid = jobs.filter((j) => !j.sub_paid && j.sub_cost != null);
   const owed = unpaid.reduce((s, j) => s + Number(j.sub_cost ?? 0), 0);
-  const monthAgo = Date.now() - 30 * 86400e3;
+  const now = nowMs();
+  const monthAgo = now - 30 * 86400e3;
   const paidMonth = jobs.filter((j) => j.sub_paid && j.sub_paid_at && new Date(j.sub_paid_at).getTime() > monthAgo)
     .reduce((s, j) => s + Number(j.sub_cost ?? 0), 0);
-  const today = new Date();
-  const daysLeft = (d: string) => Math.ceil((new Date(d + "T12:00:00").getTime() - today.getTime()) / 86400e3);
+  const daysLeft = (d: string) => Math.ceil((new Date(d + "T12:00:00").getTime() - now) / 86400e3);
   const subName = (id: string | null) => subs?.find((s) => s.id === id)?.name ?? "";
 
   return (

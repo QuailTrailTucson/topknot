@@ -11,6 +11,11 @@ export async function openDemo(_: ActionState, fd: FormData): Promise<ActionStat
   const supabase = await createClient();
   const pack = str(fd, "pack");
   if (!pack) return { error: "Pick your trade first." };
+  const es = str(fd, "lang") === "es";
+  const email = str(fd, "email")?.toLowerCase() ?? "";
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return { error: es ? "Pon un correo de verdad." : "Enter a real email address." };
+  }
   const { data: me } = await supabase.auth.getClaims();
   if (me?.claims) await supabase.auth.signOut();
   const { data, error } = await supabase.rpc("open_demo", { p_pack: pack as Database["public"]["Enums"]["pack"] });
@@ -18,8 +23,10 @@ export async function openDemo(_: ActionState, fd: FormData): Promise<ActionStat
   const login = data as { email: string; password: string };
   const { data: signedIn, error: signInErr } = await supabase.auth.signInWithPassword(login);
   if (signInErr) return { error: "The demo shop was made but sign-in hiccuped. Try again." };
+  // Log the email for feedback follow-up. Never blocks the demo if it fails.
+  await supabase.rpc("record_demo_lead", { p_email: email, p_lang: es ? "es" : "en" });
   // Keep the visitor's language inside the demo shop
-  if (str(fd, "lang") === "es" && signedIn.user) {
+  if (es && signedIn.user) {
     await supabase.from("profiles").update({ language: "es" }).eq("id", signedIn.user.id);
   }
   redirect("/dashboard");

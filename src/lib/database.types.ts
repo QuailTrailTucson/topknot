@@ -168,6 +168,45 @@ export type Database = {
           },
         ]
       }
+      demo_leads: {
+        Row: {
+          created_at: string
+          email: string
+          feedback_asked_at: string | null
+          id: string
+          language: Database["public"]["Enums"]["app_language"]
+          pack: Database["public"]["Enums"]["pack"]
+          shop_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          email: string
+          feedback_asked_at?: string | null
+          id?: string
+          language?: Database["public"]["Enums"]["app_language"]
+          pack: Database["public"]["Enums"]["pack"]
+          shop_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          feedback_asked_at?: string | null
+          id?: string
+          language?: Database["public"]["Enums"]["app_language"]
+          pack?: Database["public"]["Enums"]["pack"]
+          shop_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "demo_leads_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: true
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       device_tokens: {
         Row: {
           created_at: string
@@ -1463,6 +1502,10 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_mark_feedback_asked: {
+        Args: { p_asked?: boolean; p_lead: string }
+        Returns: undefined
+      }
       admin_mark_read: { Args: { p_user: string }; Returns: undefined }
       admin_message_demo_users: { Args: { p_body: string }; Returns: number }
       admin_send_message: {
@@ -1606,6 +1649,13 @@ export type Database = {
       }
       random_code: { Args: { len: number }; Returns: string }
       random_token: { Args: Record<PropertyKey, never>; Returns: string }
+      record_demo_lead: {
+        Args: {
+          p_email: string
+          p_lang?: Database["public"]["Enums"]["app_language"]
+        }
+        Returns: undefined
+      }
       record_payment: {
         Args: {
           p_invoice: string

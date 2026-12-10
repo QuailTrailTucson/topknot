@@ -43,3 +43,15 @@ export async function adminSaveSettings(_: ActionState, fd: FormData): Promise<A
   revalidatePath("/admin");
   return { ok: "Saved." };
 }
+
+// Demo emails: mark that feedback was asked for (or undo).
+export async function adminMarkFeedbackAsked(_: ActionState, fd: FormData): Promise<ActionState> {
+  const supabase = await createClient();
+  const { error } = await supabase.rpc("admin_mark_feedback_asked", {
+    p_lead: fd.get("lead") as string,
+    p_asked: fd.get("asked") === "yes",
+  });
+  if (error) return { error: friendly(error) };
+  revalidatePath("/admin");
+  return { ok: "Saved." };
+}

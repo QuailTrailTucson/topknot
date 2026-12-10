@@ -14,11 +14,11 @@ export default async function Demo({ searchParams }: PageProps<"/demo">) {
     en: { eyebrow: "No sign-up, no card", h1: "Poke around a demo shop",
       body: "Pick your trade and we'll open a sample shop full of customers, jobs and invoices. Click anything — texts and emails don't go out, and the whole thing deletes itself in 24 hours.",
       open: "Open the demo shop →", trade: "Your trade", pickTrade: "Pick your trade",
-      ready: "Ready for the real thing?", create: "Create your shop", free: "— 14 days free, no card." },
+      ready: "Ready for the real thing?", create: "Create your shop", free: "— 7 days free, no card." },
     es: { eyebrow: "Sin registro, sin tarjeta", h1: "Échale un ojo a un negocio de demo",
       body: "Elige tu oficio y abrimos un negocio de muestra lleno de clientes, trabajos y facturas. Toca lo que quieras — no se mandan mensajes ni correos, y todo se borra solo en 24 horas.",
       open: "Abrir el negocio de demo →", trade: "Tu oficio", pickTrade: "Elige tu oficio",
-      ready: "¿Listo para el de verdad?", create: "Crea tu negocio", free: "— 14 días gratis, sin tarjeta." },
+      ready: "¿Listo para el de verdad?", create: "Crea tu negocio", free: "— 7 días gratis, sin tarjeta." },
   });
   const q = lang === "es" ? "?lang=es" : "";
 

@@ -11,10 +11,10 @@ export default async function Signup({ searchParams }: PageProps<"/signup">) {
   const lang: Lang = sp.lang === "es" ? "es" : "en";
   const C = chrome(lang);
   const T = pick(lang, {
-    en: { h1: "Create your shop", sub: "14 days free. No card. Month to month after that.", btn: "Create my shop",
+    en: { h1: "Create your shop", sub: "7 days free. No card. Month to month after that.", btn: "Create my shop",
       name: "Your name", shop: "Shop name", email: "Email", password: "Password (8+ characters)",
       have: "Already have a shop?", logIn: "Log in" },
-    es: { h1: "Crea tu negocio", sub: "14 días gratis. Sin tarjeta. Mes a mes después.", btn: "Crear mi negocio",
+    es: { h1: "Crea tu negocio", sub: "7 días gratis. Sin tarjeta. Mes a mes después.", btn: "Crear mi negocio",
       name: "Tu nombre", shop: "Nombre del negocio", email: "Correo", password: "Contraseña (8+ caracteres)",
       have: "¿Ya tienes un negocio?", logIn: "Iniciar sesión" },
   });

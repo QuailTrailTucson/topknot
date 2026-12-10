@@ -17,21 +17,21 @@ export default async function PlanPage() {
   const C = chrome(lang);
   const T = pick(lang, {
     en: { eyebrow: "Last step before your shop opens", title: "Pick your plan",
-      intro: (d: string) => `Your first 14 days are free, no card. Your first invoice comes through QuickBooks on ${d}.`,
-      start: "Start my 14 free days →",
+      intro: (d: string) => `Your first 7 days are free, no card. Your first invoice comes through QuickBooks on ${d}.`,
+      start: "Start my 7 free days →",
       liteNote: "Good for an owner-operator and a helper.", proNote: "Good for crews, dispatch and an office.",
       perMo: (price: string, users: number) => `${price}/mo with ${users} users included`,
       extra: "Extra users are $15/mo each on either plan. The first 25 founding shops pay $20 (Lite) or $75 (Pro), locked in.",
       sendTo: "Send invoices to",
-      agree: "I understand Topknot bills me monthly by QuickBooks invoice after my 14 free days, and my shop pauses if the first invoice isn't paid within 3 days." },
+      agree: "I understand Topknot bills me monthly by QuickBooks invoice after my 7 free days, and my shop pauses if the first invoice isn't paid within 3 days." },
     es: { eyebrow: "Último paso antes de abrir tu negocio", title: "Elige tu plan",
-      intro: (d: string) => `Tus primeros 14 días son gratis, sin tarjeta. Tu primera factura llega por QuickBooks el ${d}.`,
-      start: "Empezar mis 14 días gratis →",
+      intro: (d: string) => `Tus primeros 7 días son gratis, sin tarjeta. Tu primera factura llega por QuickBooks el ${d}.`,
+      start: "Empezar mis 7 días gratis →",
       liteNote: "Ideal para un dueño-operador y un ayudante.", proNote: "Ideal para cuadrillas, despacho y oficina.",
       perMo: (price: string, users: number) => `${price}/mes con ${users} usuarios incluidos`,
       extra: "Cada usuario extra cuesta $15/mes en cualquier plan. Los primeros 25 negocios fundadores pagan $20 (Lite) o $75 (Pro), precio fijo para siempre.",
       sendTo: "Mandar facturas a",
-      agree: "Entiendo que Topknot me cobra cada mes por factura de QuickBooks después de mis 14 días gratis, y que mi negocio se pausa si la primera factura no se paga en 3 días." },
+      agree: "Entiendo que Topknot me cobra cada mes por factura de QuickBooks después de mis 7 días gratis, y que mi negocio se pausa si la primera factura no se paga en 3 días." },
   });
   const supabase = await createClient();
   const { data: s } = await supabase.from("app_settings").select("lite_price, pro_price").single();

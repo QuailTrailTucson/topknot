@@ -3,6 +3,7 @@ import Link from "next/link";
 import { requireShop, featureOn, packHas } from "@/lib/context";
 import { Logo, Wordmark } from "@/components/ui";
 import { Nav, type NavItem } from "@/components/nav";
+import { MessageBanner } from "@/components/message-banner";
 import { LangToggle } from "@/components/lang-toggle";
 import { logOut } from "@/lib/actions/auth";
 import { createClient } from "@/lib/supabase/server";
@@ -68,11 +69,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
       {shop.is_demo && (
         <div className="bg-gold px-4 py-2 text-center text-sm font-semibold text-navy">{C.demoBanner}</div>
       )}
-      {unread > 0 && (
-        <div className="bg-green px-4 py-2 text-center text-sm text-cream">
-          <b>{B.msg1}</b> <Link className="font-semibold underline" href="/messages">{B.msg2} →</Link>
-        </div>
-      )}
+      {unread > 0 && <MessageBanner text={B.msg1} link={B.msg2} />}
       {shop.access_status === "trial" && !shop.is_demo && shop.trial_ends_at && (
         <div className="bg-sand px-4 py-2 text-center text-sm">
           <b>{B.trial1}</b> {B.trial2} {dayLang(lang, shop.trial_ends_at, shop.time_zone)}{B.trial3}

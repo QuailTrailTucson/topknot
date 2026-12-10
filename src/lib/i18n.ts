@@ -16,7 +16,6 @@ export const JOB_STATUS_ES: Record<string, string> = {
 export const NEXT_STEP_ES: Record<string, string> = {
   scheduled: "Despachar", dispatched: "Voy en camino", en_route: "Empezar trabajo", working: "Completar trabajo",
 };
-export const EST_STATUS_ES: Record<string, string> = { open: "Abierta", sold: "Vendida", lost: "Perdida" };
 export const OPTION_ES: Record<string, string> = { good: "Básico", better: "Mejor", best: "Premium" };
 export const ACCESS_ES: Record<string, string> = {
   trial: "Prueba gratis", active: "Activa", past_due: "Pago vencido", canceled: "Cancelada", ended: "Terminada", suspended: "Suspendida",
@@ -121,12 +120,6 @@ export function pick<T>(lang: Lang, d: { en: T; es: T }): T {
 
 export function navLabel(lang: Lang, en: string) {
   return lang === "es" ? (NAV_ES[en] ?? en) : en;
-}
-
-// Enum label helpers (English falls back to labels.ts maps passed in)
-export function enumLabel(lang: Lang, esMap: Record<string, string>, enMap: Record<string, string>, key: string | null | undefined) {
-  if (!key) return "";
-  return lang === "es" ? (esMap[key] ?? enMap[key] ?? key) : (enMap[key] ?? key);
 }
 
 // Spanish dates for on-screen times

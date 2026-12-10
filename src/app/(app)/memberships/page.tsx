@@ -6,6 +6,7 @@ import { ActionForm } from "@/components/action-form";
 import { addMember, saveMembershipPlan } from "@/lib/actions/field";
 import { money } from "@/lib/labels";
 import { chrome, pick } from "@/lib/i18n";
+import { mailto } from "@/lib/config";
 
 export const metadata = { title: "Memberships" };
 
@@ -43,7 +44,7 @@ export default async function Memberships() {
         <div className="card max-w-xl">
           <h2 className="mb-2">{T.proTitle}</h2>
           <p className="mb-3">{T.proBody}</p>
-          <a className="btn-main" href={`mailto:quailtrailtucson@gmail.com?subject=${encodeURIComponent("Switch to Topknot Pro: " + shop.name)}`}>{T.proBtn}</a>
+          <a className="btn-main" href={mailto("Switch to Topknot Pro: " + shop.name)}>{T.proBtn}</a>
         </div>
       </>
     );

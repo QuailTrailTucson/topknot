@@ -161,7 +161,7 @@ export async function saveSeason(_: ActionState, fd: FormData): Promise<ActionSt
   if (error) return { error: friendly(error) };
   if (takedown) {
     const hour = String(shop.default_start_hour ?? 8).padStart(2, "0");
-    await supabase.from("jobs").insert({
+    const { error: jobErr } = await supabase.from("jobs").insert({
       shop_id: shop.id,
       name: "Light takedown",
       customer_id: customer,
@@ -170,6 +170,10 @@ export async function saveSeason(_: ActionState, fd: FormData): Promise<ActionSt
       duration_hours: Number(shop.default_job_hours ?? 1),
       total: 0,
     });
+    if (jobErr) {
+      revalidatePath("/seasons");
+      return { error: `Season added, but the takedown job didn't book (${friendly(jobErr)}). Book it on Jobs.` };
+    }
     revalidatePath("/jobs");
     revalidatePath("/dashboard");
   }

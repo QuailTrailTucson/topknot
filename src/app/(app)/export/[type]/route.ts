@@ -3,12 +3,14 @@ import { createClient } from "@/lib/supabase/server";
 import { getContext } from "@/lib/context";
 import { EXPORTS, toCsv } from "@/lib/exports";
 
-// CSV download of one data type. Row-level security limits it to the signed-in shop.
+// CSV download of one data type (owner/office). Row-level security limits it to the signed-in shop.
 export async function GET(_req: Request, ctx: RouteContext<"/export/[type]">) {
   const { type } = await ctx.params;
-  const spec = EXPORTS[type];
+  const spec = Object.hasOwn(EXPORTS, type) ? EXPORTS[type] : undefined;
   const me = await getContext();
-  if (!spec || !me) return new NextResponse("Not found", { status: 404 });
+  if (!spec || !me || me.profile.removed) return new NextResponse("Not found", { status: 404 });
+  // Full data download is for the owner and office, not techs
+  if (!me.canEdit) return new NextResponse("Only the owner or office can download shop data", { status: 403 });
   if (me.shop.access_status === "ended" || me.shop.access_status === "suspended") return new NextResponse("Access ended", { status: 403 });
 
   const supabase = await createClient();

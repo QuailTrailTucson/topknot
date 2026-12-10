@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHead, Stat } from "@/components/ui";
 import { LEAD_LABEL, money } from "@/lib/labels";
 import { pick, LEAD_ES } from "@/lib/i18n";
+import { mailto } from "@/lib/config";
 
 export const metadata = { title: "Reports" };
 
@@ -34,7 +35,7 @@ export default async function Reports() {
         <div className="card max-w-xl">
           <h2 className="mb-2">{T.proTitle}</h2>
           <p className="mb-3">{T.proBody}</p>
-          <a className="btn-main" href={`mailto:quailtrailtucson@gmail.com?subject=${encodeURIComponent("Switch to Topknot Pro: " + shop.name)}`}>{T.proBtn}</a>
+          <a className="btn-main" href={mailto("Switch to Topknot Pro: " + shop.name)}>{T.proBtn}</a>
         </div>
       </>
     );

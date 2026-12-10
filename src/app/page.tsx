@@ -9,18 +9,22 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
   const { data } = await supabase.auth.getClaims();
   if (data?.claims) redirect("/dashboard");
   const sp = await searchParams;
+  // Lite/Pro prices come from Admin settings so this line never drifts from the plan page
+  const { data: settings } = await supabase.from("app_settings").select("lite_price, pro_price").single();
+  const lite = `$${Number(settings?.lite_price ?? 45)}`;
+  const pro = `$${Number(settings?.pro_price ?? 150)}`;
   const lang: Lang = sp.lang === "es" ? "es" : "en";
   const T = pick(lang, {
     en: { eyebrow: "For trades and home-service shops", h1: "Run your shop from your phone.",
       sub: "Jobs, customers, estimates and invoices in one simple app. Built for pest, pool, lawn, cleaning, HVAC and more.",
       pills: ["Month to month", "Cancel anytime", "Your data is yours"],
       create: "Create your shop", enter: "Enter your shop", demo: "Just looking? Try the demo →",
-      pricing: "Every price, right here: Lite $45/mo with 2 users. Pro $150/mo with 10 users. Extra users $15/mo each. First 25 founding shops pay $20 or $75, locked in. 7 days free, no card. Month to month." },
+      pricing: `Every price, right here: Lite ${lite}/mo with 2 users. Pro ${pro}/mo with 10 users. Extra users $15/mo each. First 25 founding shops pay $20 or $75, locked in. 7 days free, no card. Month to month.` },
     es: { eyebrow: "Para oficios y servicios a domicilio", h1: "Maneja tu negocio desde tu teléfono.",
       sub: "Trabajos, clientes, cotizaciones y facturas en una sola app simple. Hecha para plagas, albercas, jardinería, limpieza, clima y más.",
       pills: ["Mes a mes", "Cancela cuando quieras", "Tus datos son tuyos"],
       create: "Crea tu negocio", enter: "Entra a tu negocio", demo: "¿Solo mirando? Prueba el demo →",
-      pricing: "Todos los precios, aquí mismo: Lite $45/mes con 2 usuarios. Pro $150/mes con 10 usuarios. Usuarios extra $15/mes cada uno. Los primeros 25 negocios fundadores pagan $20 o $75, precio fijo. 7 días gratis, sin tarjeta. Mes a mes." },
+      pricing: `Todos los precios, aquí mismo: Lite ${lite}/mes con 2 usuarios. Pro ${pro}/mes con 10 usuarios. Usuarios extra $15/mes cada uno. Los primeros 25 negocios fundadores pagan $20 o $75, precio fijo. 7 días gratis, sin tarjeta. Mes a mes.` },
   });
   const q = lang === "es" ? "?lang=es" : "";
 

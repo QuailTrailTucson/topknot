@@ -8,6 +8,7 @@ import { LangToggle } from "@/components/lang-toggle";
 import { logOut } from "@/lib/actions/auth";
 import { createClient } from "@/lib/supabase/server";
 import { chrome, dayLang, navLabel, pick } from "@/lib/i18n";
+import { SUPPORT_EMAIL } from "@/lib/config";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
   const ctx = await requireShop();
@@ -52,13 +53,13 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   const B = pick(lang, {
     en: {
       trial1: "Free trial.", trial2: "Your first Topknot invoice comes from QuickBooks on", trial3: ". Pay it by card or bank, or turn on autopay right on the invoice.",
-      due1: "Your Topknot invoice is due.", due2: "Pay it from the QuickBooks email", due3: "by", due4: "to keep your shop open. Already paid or need a hand? Email quailtrailtucson@gmail.com.",
+      due1: "Your Topknot invoice is due.", due2: "Pay it from the QuickBooks email", due3: "by", due4: `to keep your shop open. Already paid or need a hand? Email ${SUPPORT_EMAIL}.`,
       msg1: "Richard from Topknot sent you a message.", msg2: "Read it",
       can1: "Cancelled.", can2: "Your shop stays open until", can3: ". Changed your mind?", can4: "Undo on the Account page",
     },
     es: {
       trial1: "Prueba gratis.", trial2: "Tu primera factura de Topknot llega por QuickBooks el", trial3: ". Págala con tarjeta o banco, o activa el pago automático desde la factura.",
-      due1: "Tu factura de Topknot está pendiente.", due2: "Págala desde el correo de QuickBooks", due3: "antes del", due4: "para que tu negocio siga abierto. ¿Ya pagaste o necesitas ayuda? Escribe a quailtrailtucson@gmail.com.",
+      due1: "Tu factura de Topknot está pendiente.", due2: "Págala desde el correo de QuickBooks", due3: "antes del", due4: `para que tu negocio siga abierto. ¿Ya pagaste o necesitas ayuda? Escribe a ${SUPPORT_EMAIL}.`,
       msg1: "Richard de Topknot te mandó un mensaje.", msg2: "Léelo",
       can1: "Cancelada.", can2: "Tu negocio sigue abierto hasta el", can3: ". ¿Cambiaste de opinión?", can4: "Deshazlo en la página de Cuenta",
     },

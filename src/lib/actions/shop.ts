@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getContext } from "@/lib/context";
 import type { Database } from "@/lib/database.types";
 import { friendly, num, str, type ActionState } from "./result";
+import { APP_URL } from "@/lib/config";
 
 type Enums = Database["public"]["Enums"];
 
@@ -21,16 +22,20 @@ export async function finishPlan(_: ActionState, fd: FormData): Promise<ActionSt
 export async function saveShopSettings(_: ActionState, fd: FormData): Promise<ActionState> {
   const ctx = await getContext();
   if (!ctx?.canEdit) return { error: "Only the owner or office can change settings." };
+  const other = str(fd, "other_pay_link");
+  if (other && !/^https:\/\/\S+$/i.test(other)) return { error: "The online pay link has to start with https://" };
+  const s = ctx.shop;
   const supabase = await createClient();
   const { error } = await supabase
     .from("shops")
     .update({
       name: str(fd, "name") ?? ctx.shop.name,
       short_name: str(fd, "short_name"),
-      default_tax_rate: num(fd, "default_tax_rate") ?? 0,
-      invoice_due_days: num(fd, "invoice_due_days") ?? 0,
-      default_job_hours: num(fd, "default_job_hours") ?? 1,
-      default_start_hour: num(fd, "default_start_hour") ?? 8,
+      // a blank or mistyped number keeps what was there instead of wiping it
+      default_tax_rate: num(fd, "default_tax_rate") ?? s.default_tax_rate ?? 0,
+      invoice_due_days: num(fd, "invoice_due_days") ?? s.invoice_due_days ?? 0,
+      default_job_hours: num(fd, "default_job_hours") ?? s.default_job_hours ?? 1,
+      default_start_hour: num(fd, "default_start_hour") ?? s.default_start_hour ?? 8,
       default_payment: (str(fd, "default_payment") as Enums["default_payment"] | null) ?? null,
       contact_method: (str(fd, "contact_method") as Enums["contact_method"] | null) ?? "device_app",
       customer_phone: str(fd, "customer_phone"),
@@ -38,7 +43,7 @@ export async function saveShopSettings(_: ActionState, fd: FormData): Promise<Ac
       zelle: str(fd, "zelle"),
       cash_app: str(fd, "cash_app"),
       venmo: str(fd, "venmo"),
-      other_pay_link: str(fd, "other_pay_link"),
+      other_pay_link: other,
     })
     .eq("id", ctx.shop.id);
   if (error) return { error: friendly(error) };
@@ -149,7 +154,7 @@ export async function addTeammate(_: ActionState, fd: FormData): Promise<ActionS
   revalidatePath("/settings");
   return {
     ok: "Teammate added.",
-    text: `Your Topknot login for ${ctx.shop.name}:\nGo to https://app.topknottrades.com/login\nEmail: ${login.email}\nPassword: ${login.password}\n\nChange the password on your Account page once you're in.`,
+    text: `Your Topknot login for ${ctx.shop.name}:\nGo to ${APP_URL}/login\nEmail: ${login.email}\nPassword: ${login.password}\n\nChange the password on your Account page once you're in.`,
   };
 }
 

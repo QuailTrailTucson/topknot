@@ -3,6 +3,7 @@ import { BrandBand, Narrow } from "@/components/brand-band";
 import { getContext } from "@/lib/context";
 import { logOut } from "@/lib/actions/auth";
 import { chrome, pick } from "@/lib/i18n";
+import { mailto } from "@/lib/config";
 
 export const metadata = { title: "Shop on hold" };
 
@@ -36,8 +37,8 @@ export default async function Paused() {
           {unpaid ? T.unpaid : s.access_status === "ended" ? T.ended : T.hold}
         </p>
         <div className="flex flex-col gap-3">
-          <a className="btn-main" href={`mailto:quailtrailtucson@gmail.com?subject=${encodeURIComponent("Topknot: " + s.name)}`}>{T.email}</a>
-          <a className="btn-ghost" href={`mailto:quailtrailtucson@gmail.com?subject=${encodeURIComponent("Copy of my records: " + s.name)}`}>{T.copy}</a>
+          <a className="btn-main" href={mailto("Topknot: " + s.name)}>{T.email}</a>
+          <a className="btn-ghost" href={mailto("Copy of my records: " + s.name)}>{T.copy}</a>
           <form action={logOut}><button className="btn-danger w-full">{C.logOut}</button></form>
         </div>
       </Narrow>

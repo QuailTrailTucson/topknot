@@ -29,6 +29,16 @@ export function num(fd: FormData, key: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
+// Today's date (YYYY-MM-DD) in the shop's time zone, optionally N days out
+export function todayIn(timeZone: string, addDays = 0): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone }).format(new Date(Date.now() + addDays * 86400000));
+}
+
+// Money to the cent
+export function cents(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
 // datetime-local input (shop's local time) → ISO string, using the shop's time zone offset
 export function localToIso(value: string | null, timeZone: string): string | null {
   if (!value) return null;

@@ -7,6 +7,7 @@ import { addJobType, addTechnician } from "@/lib/actions/work";
 import { FEATURE_LABEL, money } from "@/lib/labels";
 import { chrome, pick, FEATURE_ES } from "@/lib/i18n";
 import type { Feature } from "@/lib/context";
+import { APP_URL } from "@/lib/config";
 
 export const metadata = { title: "Settings" };
 
@@ -163,7 +164,7 @@ export default async function Settings() {
           })}
         </ul>
         {packHas(shop.pack, "booking") && (
-          <p className="muted mt-3">{T.bookingLink} <span className="break-all font-semibold text-green">https://app.topknottrades.com/booking?shop={shop.id}</span></p>
+          <p className="muted mt-3">{T.bookingLink} <span className="break-all font-semibold text-green">{APP_URL}/booking?shop={shop.id}</span></p>
         )}
       </section>
 

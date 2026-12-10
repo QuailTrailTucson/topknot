@@ -27,7 +27,8 @@ export default async function Jobs({ searchParams }: PageProps<"/jobs">) {
       toMove: "para avanzar este trabajo.", confirmDone: "¿Completar este trabajo y hacer la factura?" },
   });
   const VIEWS = { upcoming: T.upcoming, open: T.open, done: T.done } as const;
-  const view = ((await searchParams).view as keyof typeof VIEWS) ?? "upcoming";
+  const rawView = (await searchParams).view;
+  const view: keyof typeof VIEWS = typeof rawView === "string" && rawView in VIEWS ? (rawView as keyof typeof VIEWS) : "upcoming";
   const supabase = await createClient();
 
   let q = supabase.from("jobs").select("id, code, name, status, start_at, total, technician_id, sub_cost, customers(name, phone, address), technicians(name), subcontractors(name)").limit(150);

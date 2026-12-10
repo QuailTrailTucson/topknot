@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { importCustomers, type ImportRow } from "@/lib/actions/import";
 import type { Lang } from "@/lib/i18n";
+import { mailto } from "@/lib/config";
 
 // --- tiny CSV parser (quotes, commas inside quotes, CRLF, BOM) ---
 function parseCsv(text: string): string[][] {
@@ -147,7 +148,7 @@ export function ImportCustomers({ lang, shopName }: { lang: Lang; shopName: stri
       {result?.ok && <p className="font-semibold text-green">{result.ok}</p>}
       {result?.error && <p className="font-semibold text-adobe">{result.error}</p>}
       <p className="muted">
-        <a className="link" href={`mailto:quailtrailtucson@gmail.com?subject=${encodeURIComponent("Move my customers into Topknot: " + shopName)}`}>{t.mail}</a>
+        <a className="link" href={mailto("Move my customers into Topknot: " + shopName)}>{t.mail}</a>
       </p>
     </div>
   );

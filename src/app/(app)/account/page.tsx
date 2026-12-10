@@ -7,6 +7,7 @@ import { ACCESS_LABEL, CANCEL_REASON_LABEL, money, PACK_LABEL } from "@/lib/labe
 import { EXPORTS } from "@/lib/exports";
 import { ImportCustomers } from "@/components/import-customers";
 import { chrome, pick, ACCESS_ES, CANCEL_REASON_ES, PACK_ES, ROLE_ES, dayLang } from "@/lib/i18n";
+import { mailto } from "@/lib/config";
 
 export const metadata = { title: "Account" };
 
@@ -79,7 +80,7 @@ export default async function Account() {
         <p><b>{shop.tier === "pro" ? "Pro" : "Lite"}</b> · {money(listPrice)}{T.mo} · {accessLabel}</p>
         {shop.access_status === "trial" && shop.trial_ends_at && <p className="muted">{T.freeUntil(dayLang(lang, shop.trial_ends_at, shop.time_zone))}</p>}
         <p className="mt-2">{T.seats(active.length)}</p>
-        <p className="muted mt-2">{T.switchQ} <a className="link" href={`mailto:quailtrailtucson@gmail.com?subject=${encodeURIComponent("Switch Topknot plan: " + shop.name)}`}>{T.emailUs}</a> {T.sameDay}</p>
+        <p className="muted mt-2">{T.switchQ} <a className="link" href={mailto("Switch Topknot plan: " + shop.name)}>{T.emailUs}</a> {T.sameDay}</p>
       </section>
 
       <section className="card mb-5 max-w-3xl">
@@ -119,7 +120,7 @@ export default async function Account() {
         </ActionForm>
       </section>
 
-      <section className="card mb-5 max-w-3xl">
+      {canEdit && <section className="card mb-5 max-w-3xl">
         <h2 className="mb-1">{T.download}</h2>
         <p className="muted mb-3">{T.downloadNote}</p>
         <div className="flex flex-wrap gap-2">
@@ -127,7 +128,7 @@ export default async function Account() {
             <a key={key} className="btn-ghost min-h-9" href={`/export/${key}`} download>{lang === "es" ? EXPORT_ES[key] ?? e.label : e.label}</a>
           ))}
         </div>
-      </section>
+      </section>}
 
       {isOwner && (
         <section className="card mb-5 max-w-3xl">

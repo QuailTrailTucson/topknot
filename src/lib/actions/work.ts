@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireShop } from "@/lib/context";
 import { smsLink } from "@/lib/labels";
 import type { Database } from "@/lib/database.types";
-import { friendly, localToIso, num, str, type ActionState } from "./result";
+import { cents, friendly, localToIso, num, str, todayIn, type ActionState } from "./result";
 
 type Enums = Database["public"]["Enums"];
 
@@ -222,14 +222,14 @@ export async function createInvoice(_: ActionState, fd: FormData): Promise<Actio
   }
   if (lines.length === 0) return { error: "Add at least one line with a price." };
 
-  const subtotal = lines.reduce((s, l) => s + l.quantity * l.price, 0);
+  const subtotal = cents(lines.reduce((s, l) => s + l.quantity * l.price, 0));
   const tax = Math.round(subtotal * Number(shop.default_tax_rate ?? 0)) / 100;
-  const due = new Date(Date.now() + Number(shop.invoice_due_days ?? 0) * 86400000).toISOString().slice(0, 10);
+  const due = todayIn(shop.time_zone, Number(shop.invoice_due_days ?? 0));
 
   const supabase = await createClient();
   const { data: inv, error } = await supabase
     .from("invoices")
-    .insert({ shop_id: shop.id, customer_id: customer, name, subtotal, tax, total: subtotal + tax, due_date: due })
+    .insert({ shop_id: shop.id, customer_id: customer, name, subtotal, tax, total: cents(subtotal + tax), due_date: due })
     .select("id, customers(phone)")
     .single();
   if (error) return { error: friendly(error) };

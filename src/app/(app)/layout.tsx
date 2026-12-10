@@ -5,6 +5,7 @@ import { Logo, Wordmark } from "@/components/ui";
 import { Nav, type NavItem } from "@/components/nav";
 import { LangToggle } from "@/components/lang-toggle";
 import { logOut } from "@/lib/actions/auth";
+import { createClient } from "@/lib/supabase/server";
 import { chrome, dayLang, navLabel, pick } from "@/lib/i18n";
 
 export default async function AppLayout({ children }: LayoutProps<"/">) {
@@ -30,18 +31,34 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   raw.push({ href: "/settings", label: "Settings" });
   raw.push({ href: "/account", label: "Account" });
   if (profile.is_admin) raw.push({ href: "/admin", label: "Admin" });
+  else raw.push({ href: "/messages", label: "Messages" });
   const items = raw.map((i) => ({ ...i, label: navLabel(lang, i.label) }));
+
+  // Unread notes from Richard (admin) show as a banner on every page
+  let unread = 0;
+  if (!profile.is_admin) {
+    const supabase = await createClient();
+    const { count } = await supabase
+      .from("support_messages")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", ctx.userId)
+      .eq("from_admin", true)
+      .is("read_at", null);
+    unread = count ?? 0;
+  }
 
   const lockDate = shop.lock_at ?? shop.trial_ends_at;
   const B = pick(lang, {
     en: {
       trial1: "Free trial.", trial2: "Your first Topknot invoice comes from QuickBooks on", trial3: ". Pay it by card or bank, or turn on autopay right on the invoice.",
       due1: "Your Topknot invoice is due.", due2: "Pay it from the QuickBooks email", due3: "by", due4: "to keep your shop open. Already paid or need a hand? Email quailtrailtucson@gmail.com.",
+      msg1: "Richard from Topknot sent you a message.", msg2: "Read it",
       can1: "Cancelled.", can2: "Your shop stays open until", can3: ". Changed your mind?", can4: "Undo on the Account page",
     },
     es: {
       trial1: "Prueba gratis.", trial2: "Tu primera factura de Topknot llega por QuickBooks el", trial3: ". Págala con tarjeta o banco, o activa el pago automático desde la factura.",
       due1: "Tu factura de Topknot está pendiente.", due2: "Págala desde el correo de QuickBooks", due3: "antes del", due4: "para que tu negocio siga abierto. ¿Ya pagaste o necesitas ayuda? Escribe a quailtrailtucson@gmail.com.",
+      msg1: "Richard de Topknot te mandó un mensaje.", msg2: "Léelo",
       can1: "Cancelada.", can2: "Tu negocio sigue abierto hasta el", can3: ". ¿Cambiaste de opinión?", can4: "Deshazlo en la página de Cuenta",
     },
   });
@@ -50,6 +67,11 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
     <div className="flex min-h-screen flex-col">
       {shop.is_demo && (
         <div className="bg-gold px-4 py-2 text-center text-sm font-semibold text-navy">{C.demoBanner}</div>
+      )}
+      {unread > 0 && (
+        <div className="bg-green px-4 py-2 text-center text-sm text-cream">
+          <b>{B.msg1}</b> <Link className="font-semibold underline" href="/messages">{B.msg2} →</Link>
+        </div>
       )}
       {shop.access_status === "trial" && !shop.is_demo && shop.trial_ends_at && (
         <div className="bg-sand px-4 py-2 text-center text-sm">

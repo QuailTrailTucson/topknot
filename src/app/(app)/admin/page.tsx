@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requireShop } from "@/lib/context";
 import { createClient } from "@/lib/supabase/server";
@@ -19,7 +20,9 @@ export default async function Admin() {
 
   return (
     <>
-      <PageHead title="Admin" eyebrow="Quail Trail only" />
+      <PageHead title="Admin" eyebrow="Quail Trail only">
+        <Link className="btn-main" href="/admin/users">Users &amp; messages →</Link>
+      </PageHead>
 
       <section className="card mb-5 max-w-3xl">
         <h2 className="mb-3">Billing setup &amp; switches</h2>

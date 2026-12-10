@@ -7,7 +7,7 @@ export const NAV_ES: Record<string, string> = {
   Dashboard: "Panel", Dispatch: "Despacho", Jobs: "Trabajos", Customers: "Clientes", Estimates: "Cotizaciones",
   Invoices: "Facturas", Pricebook: "Lista de precios", Routes: "Rutas", "Service records": "Registros de servicio",
   Memberships: "Membresías", Seasons: "Temporadas", Reports: "Reportes", "Tech view": "App del técnico",
-  Settings: "Configuración", Account: "Cuenta", Admin: "Admin",
+  Settings: "Configuración", Account: "Cuenta", Admin: "Admin", Messages: "Mensajes",
 };
 
 export const JOB_STATUS_ES: Record<string, string> = {

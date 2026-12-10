@@ -1356,6 +1356,54 @@ export type Database = {
           },
         ]
       }
+      support_messages: {
+        Row: {
+          body: string
+          created_at: string
+          from_admin: boolean
+          id: string
+          is_demo: boolean
+          read_at: string | null
+          shop_id: string | null
+          shop_label: string | null
+          user_id: string
+          user_label: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          body: string
+          created_at?: string
+          from_admin?: boolean
+          id?: string
+          is_demo?: boolean
+          read_at?: string | null
+          shop_id?: string | null
+          shop_label?: string | null
+          user_id: string
+          user_label?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          from_admin?: boolean
+          id?: string
+          is_demo?: boolean
+          read_at?: string | null
+          shop_id?: string | null
+          shop_label?: string | null
+          user_id?: string
+          user_label?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_messages_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       technicians: {
         Row: {
           active: boolean
@@ -1415,6 +1463,12 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_mark_read: { Args: { p_user: string }; Returns: undefined }
+      admin_message_demo_users: { Args: { p_body: string }; Returns: number }
+      admin_send_message: {
+        Args: { p_body: string; p_user: string }
+        Returns: undefined
+      }
       admin_set_access_status: {
         Args: {
           p_note?: string
@@ -1455,6 +1509,27 @@ export type Database = {
           p_stripe_on: boolean
         }
         Returns: undefined
+      }
+      admin_users: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          access_status: Database["public"]["Enums"]["access_status"]
+          created_at: string
+          email: string
+          is_admin: boolean
+          is_demo: boolean
+          last_message_at: string
+          last_sign_in_at: string
+          name: string
+          pack: Database["public"]["Enums"]["pack"]
+          removed: boolean
+          role: Database["public"]["Enums"]["user_role"]
+          shop_id: string
+          shop_name: string
+          tier: Database["public"]["Enums"]["tier"]
+          unread: number
+          user_id: string
+        }[]
       }
       advance_job: { Args: { p_job: string }; Returns: Json }
       book_job_from_estimate: {
@@ -1517,6 +1592,10 @@ export type Database = {
         Returns: undefined
       }
       mark_exported: { Args: Record<PropertyKey, never>; Returns: undefined }
+      mark_support_read: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       open_demo: {
         Args: { p_pack: Database["public"]["Enums"]["pack"] }
         Returns: Json
@@ -1536,6 +1615,7 @@ export type Database = {
         Args: { p_message: string; p_type: string }
         Returns: undefined
       }
+      send_support_message: { Args: { p_body: string }; Returns: undefined }
       set_online_payments: { Args: { p_on: boolean }; Returns: undefined }
       skip_stop: {
         Args: {

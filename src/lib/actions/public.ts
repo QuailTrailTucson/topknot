@@ -25,17 +25,20 @@ export async function openDemo(_: ActionState, fd: FormData): Promise<ActionStat
   redirect("/dashboard");
 }
 
-// Public booking form. Times are read in Arizona time (the shop confirms the exact slot anyway).
+// Public booking form. The picked time is read in the shop's own time zone.
 export async function submitBooking(_: ActionState, fd: FormData): Promise<ActionState> {
   const supabase = await createClient();
+  const shopId = String(fd.get("shop") ?? "");
+  const { data: info } = await supabase.rpc("get_booking_shop", { p_shop: shopId });
+  const tz = (info as { time_zone?: string } | null)?.time_zone || "America/Phoenix";
   const { error } = await supabase.rpc("submit_booking", {
-    p_shop: String(fd.get("shop") ?? ""),
+    p_shop: shopId,
     p_name: str(fd, "name") ?? "",
     p_phone: str(fd, "phone") ?? "",
     p_email: str(fd, "email") ?? "",
     p_address: str(fd, "address") ?? "",
     p_details: str(fd, "details") ?? "",
-    p_start: localToIso(str(fd, "start_at"), "America/Phoenix") ?? "",
+    p_start: localToIso(str(fd, "start_at"), tz) ?? "",
   });
   if (error) return { error: friendly(error) };
   return { ok: str(fd, "lang") === "es" ? "¡Agendado! El negocio te confirma pronto." : "Booked! The shop will confirm with you shortly." };

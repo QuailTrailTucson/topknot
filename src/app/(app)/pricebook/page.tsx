@@ -10,7 +10,7 @@ import { chrome, pick, ITEM_TYPE_ES } from "@/lib/i18n";
 export const metadata = { title: "Pricebook" };
 
 export default async function Pricebook() {
-  const { shop, profile } = await requireShop();
+  const { shop, profile, canEdit } = await requireShop();
   if (!featureOn(shop, "pricebook")) redirect("/dashboard");
   const lang = profile.language;
   const C = chrome(lang);
@@ -31,6 +31,7 @@ export default async function Pricebook() {
   return (
     <>
       <PageHead title={T.title} eyebrow={T.eyebrow} />
+      {canEdit && (
       <details className="card mb-5">
         <summary className="cursor-pointer font-display text-lg font-semibold text-green">{T.add}</summary>
         <div className="mt-3">
@@ -51,6 +52,7 @@ export default async function Pricebook() {
           </ActionForm>
         </div>
       </details>
+      )}
       <div className="card">
         {(items?.length ?? 0) === 0 ? <Empty>{T.none}</Empty> : (
           <ul>
@@ -59,7 +61,7 @@ export default async function Pricebook() {
                 <span><b>{i.name}</b><span className="muted"> {[i.category, typeLabel(i.item_type)].filter(Boolean).join(" · ")}</span></span>
                 <span className="flex items-center gap-3">
                   <span className="font-semibold">{money(i.price)}</span>
-                  <form action={deletePricebookItem}><input type="hidden" name="id" value={i.id} /><button className="btn-danger min-h-9" >{T.remove}</button></form>
+                  {canEdit && <form action={deletePricebookItem}><input type="hidden" name="id" value={i.id} /><button className="btn-danger min-h-9" >{T.remove}</button></form>}
                 </span>
               </li>
             ))}

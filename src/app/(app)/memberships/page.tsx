@@ -11,7 +11,7 @@ import { mailto } from "@/lib/config";
 export const metadata = { title: "Memberships" };
 
 export default async function Memberships() {
-  const { shop, profile } = await requireShop();
+  const { shop, profile, canEdit } = await requireShop();
   if (!featureOn(shop, "memberships")) redirect("/dashboard");
   const lang = profile.language;
   const C = chrome(lang);
@@ -63,6 +63,7 @@ export default async function Memberships() {
               ))}
             </ul>
           )}
+          {canEdit && (
           <ActionForm action={saveMembershipPlan} submit={T.addPlan} workingLabel={C.working} submitClass="btn-ghost" resetOnOk>
             <div className="grid gap-2 sm:grid-cols-2">
               <input className="input" name="name" placeholder={T.planName} required />
@@ -71,6 +72,7 @@ export default async function Memberships() {
               <input className="input sm:col-span-2" name="visits" placeholder={T.visitsPh} />
             </div>
           </ActionForm>
+          )}
         </section>
         <section className="card">
           <h2 className="mb-3">{T.members}</h2>

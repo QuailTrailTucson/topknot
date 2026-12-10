@@ -5,7 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireShop } from "@/lib/context";
 import { smsLink } from "@/lib/labels";
 import type { Database } from "@/lib/database.types";
-import { cents, friendly, localToIso, num, str, todayIn, type ActionState } from "./result";
+import { friendly, localToIso, num, str, type ActionState } from "./result";
 
 type Enums = Database["public"]["Enums"];
 
@@ -204,7 +204,7 @@ export async function bookFromEstimate(_: ActionState, fd: FormData): Promise<Ac
 
 // ---------- Invoices ----------
 export async function createInvoice(_: ActionState, fd: FormData): Promise<ActionState> {
-  const { shop } = await requireShop();
+  await requireShop();
   const customer = str(fd, "customer_id");
   const name = str(fd, "name");
   if (!customer || !name) return { error: "Pick a customer and name the invoice." };
@@ -222,24 +222,16 @@ export async function createInvoice(_: ActionState, fd: FormData): Promise<Actio
   }
   if (lines.length === 0) return { error: "Add at least one line with a price." };
 
-  const subtotal = cents(lines.reduce((s, l) => s + l.quantity * l.price, 0));
-  const tax = Math.round(subtotal * Number(shop.default_tax_rate ?? 0)) / 100;
-  const due = todayIn(shop.time_zone, Number(shop.invoice_due_days ?? 0));
-
+  // One database call saves the invoice and its lines together and works out tax and totals
   const supabase = await createClient();
-  const { data: inv, error } = await supabase
-    .from("invoices")
-    .insert({ shop_id: shop.id, customer_id: customer, name, subtotal, tax, total: cents(subtotal + tax), due_date: due })
-    .select("id, customers(phone)")
-    .single();
-  if (error) return { error: friendly(error) };
-  const { error: lineErr } = await supabase.from("line_items").insert(lines.map((l) => ({ ...l, shop_id: shop.id, invoice_id: inv.id })));
-  if (lineErr) return { error: friendly(lineErr) };
+  const { data: invId, error } = await supabase.rpc("create_invoice", { p_customer: customer, p_name: name, p_lines: lines });
+  if (error || !invId) return { error: friendly(error) };
+  const { data: inv } = await supabase.from("invoices").select("id, customers(phone)").eq("id", invId).single();
 
   revalidatePath("/invoices");
   revalidatePath("/dashboard");
-  const { data: text } = await supabase.rpc("invoice_text", { p_invoice: inv.id, p_reminder: false });
-  const phone = (inv.customers as { phone: string | null } | null)?.phone;
+  const { data: text } = await supabase.rpc("invoice_text", { p_invoice: invId, p_reminder: false });
+  const phone = (inv?.customers as { phone: string | null } | null)?.phone;
   return { ok: "Invoice made.", text: text ?? undefined, sms: text ? smsLink(phone, text) : undefined };
 }
 

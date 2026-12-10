@@ -1563,6 +1563,10 @@ export type Database = {
         Returns: Json
       }
       complete_recurring_visit: { Args: { p_record: string }; Returns: Json }
+      create_invoice: {
+        Args: { p_customer: string; p_lines: Json; p_name: string }
+        Returns: string
+      }
       create_my_shop: { Args: { p_shop_name: string }; Returns: string }
       demo_set_tier: {
         Args: { p_tier: Database["public"]["Enums"]["tier"] }

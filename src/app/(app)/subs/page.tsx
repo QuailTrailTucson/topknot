@@ -16,7 +16,9 @@ function nowMs() {
 // Subcontractor oversight for roofing shops: who your subs are, which jobs
 // they're on, what you owe them and what's been paid.
 export default async function Subs() {
-  const { shop, profile } = await requireShop();
+  const { shop, profile, canEdit } = await requireShop();
+  // Sub pay and margins are office work
+  if (!canEdit) redirect("/dashboard");
   if (!packHas(shop.pack, "subs") || !featureOn(shop, "subs")) redirect("/dashboard");
   const lang = profile.language;
   const C = chrome(lang);

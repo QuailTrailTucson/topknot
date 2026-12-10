@@ -11,7 +11,7 @@ import { chrome, pick, SKIP_REASON_ES } from "@/lib/i18n";
 export const metadata = { title: "Routes" };
 
 export default async function Routes() {
-  const { shop, profile } = await requireShop();
+  const { shop, profile, canEdit } = await requireShop();
   if (!packHas(shop.pack, "routes") || !featureOn(shop, "routes")) redirect("/dashboard");
   const lang = profile.language;
   const C = chrome(lang);
@@ -42,6 +42,7 @@ export default async function Routes() {
   return (
     <>
       <PageHead title={T.title} eyebrow={T.eyebrow} />
+      {canEdit && (
       <details className="card mb-5">
         <summary className="cursor-pointer font-display text-lg font-semibold text-green">{T.add}</summary>
         <div className="mt-3">
@@ -68,6 +69,7 @@ export default async function Routes() {
           </ActionForm>
         </div>
       </details>
+      )}
 
       <div className="card">
         {(plans?.length ?? 0) === 0 ? <Empty>{T.none}</Empty> : (
@@ -90,11 +92,13 @@ export default async function Routes() {
                   <div className="mt-2 flex flex-wrap gap-2">
                     {cust?.phone && <a className="btn-ghost min-h-9" href={`tel:${cust.phone}`}>{C.call}</a>}
                     {cust?.phone && <a className="btn-ghost min-h-9" href={`sms:${cust.phone}?&body=${encodeURIComponent(`${T.omwBody} - ${shop.short_name ?? shop.name}`)}`}>{T.onMyWay}</a>}
+                    {canEdit && (
                     <form action={togglePlanPaused}>
                       <input type="hidden" name="id" value={p.id} />
                       <input type="hidden" name="paused" value={p.paused ? "false" : "true"} />
                       <button className="btn-ghost min-h-9">{p.paused ? T.resume : T.pause}</button>
                     </form>
+                    )}
                     <details>
                       <summary className="btn-danger min-h-9 cursor-pointer list-none">{T.skip}</summary>
                       <ActionForm action={skipStop} submit={T.skipBtn} workingLabel={C.working} submitClass="btn-danger min-h-10" className="mt-2"

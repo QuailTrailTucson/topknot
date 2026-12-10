@@ -3,6 +3,7 @@
 export type Lang = "en" | "es";
 
 export const NAV_ES: Record<string, string> = {
+  Subs: "Subcontratistas",
   Dashboard: "Panel", Dispatch: "Despacho", Jobs: "Trabajos", Customers: "Clientes", Estimates: "Cotizaciones",
   Invoices: "Facturas", Pricebook: "Lista de precios", Routes: "Rutas", "Service records": "Registros de servicio",
   Memberships: "Membresías", Seasons: "Temporadas", Reports: "Reportes", "Tech view": "App del técnico",
@@ -36,6 +37,7 @@ export const PACK_ES: Record<string, string> = {
   hvac_plumbing_electrical: "Clima / Plomería / Electricidad", holiday_lighting: "Luces navideñas y permanentes",
   handyman: "Mantenimiento general", garage_doors: "Puertas de garaje", pet_waste_removal: "Limpieza de desechos de mascotas",
   junk_removal: "Retiro de basura y cachivaches", chimney_dryer_vent: "Chimeneas y ductos de secadora",
+  roofing: "Techos",
 };
 export const CANCEL_REASON_ES: Record<string, string> = {
   too_expensive: "Muy caro", too_hard: "Muy difícil de usar", missing_feature: "Le falta algo que necesito",
@@ -43,6 +45,7 @@ export const CANCEL_REASON_ES: Record<string, string> = {
   closing: "Cierro o vendo el negocio", other: "Otro",
 };
 export const FEATURE_ES: Record<string, [string, string]> = {
+  subs: ["Subcontratistas", "Quién está en cada trabajo y cuánto les debes."],
   dispatch: ["Tablero de despacho", "Mueve trabajos entre técnicos y horarios."],
   estimates: ["Cotizaciones", "Opciones Básico / Mejor / Premium para tus clientes."],
   pricebook: ["Lista de precios", "Tus precios guardados para facturar rápido."],
@@ -55,6 +58,7 @@ export const FEATURE_ES: Record<string, [string, string]> = {
   seasons: ["Temporadas", "Fechas de instalación y retiro de luces."],
 };
 export const VISIT_FIELD_ES: Record<string, string> = {
+  roof_type: "Tipo de techo (teja, lámina, espuma, asfalto)", squares: "Cuadros trabajados",
   chlorine: "Cloro", ph: "pH", alkalinity: "Alcalinidad", cyanuric_acid: "Ácido cianúrico", salt: "Sal",
   filter_pressure: "Presión del filtro", chemicals: "Químicos agregados", product: "Producto", rate: "Dosis",
   amount: "Monto", area: "Área tratada", target: "Plaga objetivo", method: "Método", weather: "Clima",
@@ -65,6 +69,7 @@ export const VISIT_FIELD_ES: Record<string, string> = {
   flues: "Ductos limpiados", findings: "Hallazgos", panels: "Paneles solares limpiados (vacío si no hay)",
 };
 export const SKIP_REASON_ES: Record<string, string> = {
+  roof_unsafe: "Techo mojado o inseguro",
   no_water_access: "Sin acceso al agua", dog_loose: "Perro suelto en el patio", unpaid_hold: "Pausa por saldo pendiente",
   customer_asked: "El cliente pidió saltarla", gate_locked: "Reja cerrada / sin acceso", ran_out_of_time: "No alcanzó el tiempo en la ruta",
   vacation_hold: "Cliente de vacaciones", grass_dormant: "Pasto dormido, no hay que podar", pool_drained: "Alberca vacía o en reparación",

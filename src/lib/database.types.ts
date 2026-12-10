@@ -490,6 +490,10 @@ export type Database = {
           shop_id: string
           start_at: string | null
           status: Database["public"]["Enums"]["job_status"]
+          sub_cost: number | null
+          sub_paid: boolean
+          sub_paid_at: string | null
+          subcontractor_id: string | null
           technician_id: string | null
           total: number | null
           updated_at: string
@@ -509,6 +513,10 @@ export type Database = {
           shop_id: string
           start_at?: string | null
           status?: Database["public"]["Enums"]["job_status"]
+          sub_cost?: number | null
+          sub_paid?: boolean
+          sub_paid_at?: string | null
+          subcontractor_id?: string | null
           technician_id?: string | null
           total?: number | null
           updated_at?: string
@@ -527,6 +535,10 @@ export type Database = {
           shop_id?: string
           start_at?: string | null
           status?: Database["public"]["Enums"]["job_status"]
+          sub_cost?: number | null
+          sub_paid?: boolean
+          sub_paid_at?: string | null
+          subcontractor_id?: string | null
           technician_id?: string | null
           total?: number | null
           updated_at?: string
@@ -558,6 +570,13 @@ export type Database = {
             columns: ["shop_id"]
             isOneToOne: false
             referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "jobs_subcontractor_id_fkey"
+            columns: ["subcontractor_id"]
+            isOneToOne: false
+            referencedRelation: "subcontractors"
             referencedColumns: ["id"]
           },
           {
@@ -1283,6 +1302,60 @@ export type Database = {
         }
         Relationships: []
       }
+      subcontractors: {
+        Row: {
+          active: boolean
+          created_at: string
+          email: string | null
+          id: string
+          insurance_expires: string | null
+          license: string | null
+          name: string
+          phone: string | null
+          rate_note: string | null
+          shop_id: string
+          trade: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          email?: string | null
+          id?: string
+          insurance_expires?: string | null
+          license?: string | null
+          name: string
+          phone?: string | null
+          rate_note?: string | null
+          shop_id: string
+          trade?: string | null
+          updated_at?: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          email?: string | null
+          id?: string
+          insurance_expires?: string | null
+          license?: string | null
+          name?: string
+          phone?: string | null
+          rate_note?: string | null
+          shop_id?: string
+          trade?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "subcontractors_shop_id_fkey"
+            columns: ["shop_id"]
+            isOneToOne: false
+            referencedRelation: "shops"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       technicians: {
         Row: {
           active: boolean
@@ -1537,6 +1610,7 @@ export type Database = {
         | "pet_waste_removal"
         | "junk_removal"
         | "chimney_dryer_vent"
+        | "roofing"
       payment_method:
         | "cash"
         | "check"
@@ -1556,6 +1630,7 @@ export type Database = {
         | "records"
         | "booking"
         | "seasons"
+        | "subs"
       tier: "lite" | "pro"
       user_role: "owner" | "office" | "tech"
     }
@@ -1738,6 +1813,7 @@ export const Constants = {
         "pet_waste_removal",
         "junk_removal",
         "chimney_dryer_vent",
+        "roofing",
       ],
       payment_method: [
         "cash",
@@ -1759,6 +1835,7 @@ export const Constants = {
         "records",
         "booking",
         "seasons",
+        "subs",
       ],
       tier: ["lite", "pro"],
       user_role: ["owner", "office", "tech"],

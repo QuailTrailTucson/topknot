@@ -62,11 +62,12 @@ export function featureOn(shop: Shop, f: Feature) {
 
 // Which trade-specific pages each pack gets (Business Rules → Packs table)
 const RECORDS_OFF: Pack[] = ["hvac_plumbing_electrical", "holiday_lighting"];
-const ROUTE_PACKS: Pack[] = ["pest_control", "pool_service", "lawn_care", "house_cleaning", "pressure_washing", "pet_waste_removal", "chimney_dryer_vent", "garage_doors"];
+const ROUTE_PACKS: Pack[] = ["pest_control", "pool_service", "lawn_care", "house_cleaning", "pressure_washing", "pet_waste_removal", "chimney_dryer_vent", "garage_doors", "roofing"];
 export const BOOKING_FORM_PACKS: Pack[] = ["house_cleaning", "pressure_washing"];
 
-export function packHas(pack: Pack, page: "records" | "routes" | "seasons" | "booking") {
+export function packHas(pack: Pack, page: "records" | "routes" | "seasons" | "booking" | "subs") {
   if (page === "records") return !RECORDS_OFF.includes(pack);
+  if (page === "subs") return pack === "roofing";
   if (page === "routes") return ROUTE_PACKS.includes(pack);
   if (page === "seasons") return pack === "holiday_lighting";
   return BOOKING_FORM_PACKS.includes(pack);

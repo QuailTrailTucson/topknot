@@ -5,16 +5,18 @@ import { LEAD_ES, pick, type Lang } from "@/lib/i18n";
 
 type Opt = { id: string; name: string };
 
-export function JobForm({ lang = "en", customers, techs, jobTypes, defaultHours, defaultStartHour }: {
-  lang?: Lang; customers: Opt[]; techs: Opt[]; jobTypes: Opt[]; defaultHours: number; defaultStartHour: number;
+export function JobForm({ lang = "en", customers, techs, jobTypes, defaultHours, defaultStartHour, subs }: {
+  lang?: Lang; customers: Opt[]; techs: Opt[]; jobTypes: Opt[]; defaultHours: number; defaultStartHour: number; subs?: Opt[];
 }) {
   const T = pick(lang, {
     en: { what: "What's the job?", ph: "AC tune-up", customer: "Customer", pickC: "Pick a customer", tech: "Tech",
       notAssigned: "Not assigned yet", when: "Day and start", type: "Job type", none: "None", hours: "Hours",
-      total: "Total ($)", submit: "Book the job", working: "Working…" },
+      total: "Total ($)", submit: "Book the job", working: "Working…",
+      sub: "Subcontractor", noSub: "No sub on this job", subCost: "Sub cost ($)" },
     es: { what: "¿Qué trabajo es?", ph: "Mantenimiento de clima", customer: "Cliente", pickC: "Elige un cliente", tech: "Técnico",
       notAssigned: "Sin asignar todavía", when: "Día y hora", type: "Tipo de trabajo", none: "Ninguno", hours: "Horas",
-      total: "Total ($)", submit: "Agendar trabajo", working: "Guardando…" },
+      total: "Total ($)", submit: "Agendar trabajo", working: "Guardando…",
+      sub: "Subcontratista", noSub: "Sin subcontratista", subCost: "Costo del sub ($)" },
   });
   const start = new Date();
   start.setDate(start.getDate() + 1);
@@ -47,6 +49,17 @@ export function JobForm({ lang = "en", customers, techs, jobTypes, defaultHours,
         )}
         <label><span className="label">{T.hours}</span><input className="input" type="number" name="duration_hours" step="0.25" min="0.25" defaultValue={defaultHours} /></label>
         <label><span className="label">{T.total}</span><input className="input" type="number" name="total" step="0.01" min="0" placeholder="0.00" inputMode="decimal" /></label>
+        {subs && subs.length > 0 && (
+          <>
+            <label><span className="label">{T.sub}</span>
+              <select className="input" name="subcontractor_id" defaultValue="">
+                <option value="">{T.noSub}</option>
+                {subs.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+              </select>
+            </label>
+            <label><span className="label">{T.subCost}</span><input className="input" type="number" name="sub_cost" step="0.01" min="0" placeholder="0.00" inputMode="decimal" /></label>
+          </>
+        )}
       </div>
     </ActionForm>
   );

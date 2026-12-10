@@ -11,6 +11,7 @@ import { chrome, pick, ACCESS_ES, CANCEL_REASON_ES, PACK_ES, ROLE_ES, dayLang } 
 export const metadata = { title: "Account" };
 
 const EXPORT_ES: Record<string, string> = {
+  subcontractors: "Subcontratistas",
   customers: "Clientes", jobs: "Trabajos", estimates: "Cotizaciones", invoices: "Facturas",
   line_items: "Líneas de factura", pricebook: "Lista de precios", recurring_plans: "Planes de ruta",
   memberships: "Membresías", membership_plans: "Planes de membresía", service_records: "Registros de servicio",

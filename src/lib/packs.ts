@@ -4,6 +4,12 @@ import type { Pack } from "@/lib/context";
 export type VisitField = { key: string; label: string; kind: "text" | "number" };
 
 export const VISIT_FIELDS: Partial<Record<Pack, VisitField[]>> = {
+  roofing: [
+    { key: "roof_type", label: "Roof type (shingle, tile, foam, metal)", kind: "text" },
+    { key: "squares", label: "Squares worked", kind: "number" },
+    { key: "materials", label: "Materials used", kind: "text" },
+    { key: "findings", label: "Findings / damage", kind: "text" },
+  ],
   pool_service: [
     { key: "chlorine", label: "Chlorine", kind: "number" },
     { key: "ph", label: "pH", kind: "number" },
@@ -62,6 +68,7 @@ export const VISIT_FIELDS: Partial<Record<Pack, VisitField[]>> = {
 };
 
 export const SKIP_REASON_LABEL: Record<string, string> = {
+  roof_unsafe: "Roof wet or unsafe to walk",
   no_water_access: "No water access",
   dog_loose: "Dog loose in yard",
   unpaid_hold: "Unpaid balance hold",

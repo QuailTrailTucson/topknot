@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { requireShop } from "@/lib/context";
+import { packHas, requireShop } from "@/lib/context";
 import { createClient } from "@/lib/supabase/server";
 import { Badge, Empty, PageHead } from "@/components/ui";
 import { ActionForm } from "@/components/action-form";
@@ -30,7 +30,7 @@ export default async function Jobs({ searchParams }: PageProps<"/jobs">) {
   const view = ((await searchParams).view as keyof typeof VIEWS) ?? "upcoming";
   const supabase = await createClient();
 
-  let q = supabase.from("jobs").select("id, code, name, status, start_at, total, technician_id, customers(name, phone, address), technicians(name)").limit(150);
+  let q = supabase.from("jobs").select("id, code, name, status, start_at, total, technician_id, sub_cost, customers(name, phone, address), technicians(name), subcontractors(name)").limit(150);
   if (view === "upcoming") q = q.gte("start_at", hoursAgo(24)).order("start_at");
   else if (view === "open") q = q.neq("status", "completed").order("start_at");
   else q = q.eq("status", "completed").order("start_at", { ascending: false });
@@ -41,6 +41,10 @@ export default async function Jobs({ searchParams }: PageProps<"/jobs">) {
     supabase.from("technicians").select("id, name").eq("active", true).order("name"),
     supabase.from("job_types").select("id, name").order("name"),
   ]);
+  const hasSubs = packHas(shop.pack, "subs");
+  const { data: subs } = hasSubs
+    ? await supabase.from("subcontractors").select("id, name").eq("active", true).order("name")
+    : { data: null };
   const statusLabel = (s: string) => (lang === "es" ? JOB_STATUS_ES[s] : JOB_STATUS_LABEL[s]) ?? s;
   const stepLabel = (s: string) => (lang === "es" ? NEXT_STEP_ES[s] : NEXT_STEP_LABEL[s]);
 
@@ -51,7 +55,7 @@ export default async function Jobs({ searchParams }: PageProps<"/jobs">) {
         <summary className="cursor-pointer font-display text-lg font-semibold text-green">{T.book}</summary>
         <div className="mt-3">
           <JobForm lang={lang} customers={customers.data ?? []} techs={techs.data ?? []} jobTypes={jobTypes.data ?? []}
-            defaultHours={Number(shop.default_job_hours ?? 1)} defaultStartHour={shop.default_start_hour ?? 8} />
+            defaultHours={Number(shop.default_job_hours ?? 1)} defaultStartHour={shop.default_start_hour ?? 8} subs={subs ?? undefined} />
         </div>
       </details>
 
@@ -78,6 +82,9 @@ export default async function Jobs({ searchParams }: PageProps<"/jobs">) {
                         {whenLang(lang, j.start_at, shop.time_zone)} · {(j.technicians as { name: string } | null)?.name ?? C.unassigned}
                       </div>
                       <div className="muted">{cust?.name ?? T.noCustomer}{cust?.address ? ` · ${cust.address}` : ""}</div>
+                      {(j.subcontractors as { name: string } | null)?.name && (
+                        <div className="muted">Sub: {(j.subcontractors as { name: string }).name}{j.sub_cost != null ? ` · ${money(j.sub_cost)}` : ""}</div>
+                      )}
                     </div>
                     <div className="flex items-center gap-3">
                       <span className="font-semibold">{money(j.total)}</span>

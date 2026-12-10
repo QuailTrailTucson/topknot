@@ -22,6 +22,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
   if (featureOn(shop, "pricebook")) raw.push({ href: "/pricebook", label: "Pricebook" });
   if (packHas(shop.pack, "routes") && featureOn(shop, "routes")) raw.push({ href: "/routes", label: "Routes" });
   if (packHas(shop.pack, "records") && featureOn(shop, "records")) raw.push({ href: "/records", label: "Service records" });
+  if (packHas(shop.pack, "subs") && featureOn(shop, "subs")) raw.push({ href: "/subs", label: "Subs" });
   if (featureOn(shop, "memberships")) raw.push({ href: "/memberships", label: "Memberships" });
   if (packHas(shop.pack, "seasons") && featureOn(shop, "seasons")) raw.push({ href: "/seasons", label: "Seasons" });
   if (featureOn(shop, "reports")) raw.push({ href: "/reports", label: "Reports" });

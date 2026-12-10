@@ -12,6 +12,7 @@ export const PACK_LABEL: Record<string, string> = {
   pet_waste_removal: "Pet waste removal",
   junk_removal: "Junk removal",
   chimney_dryer_vent: "Chimney & dryer vent",
+  roofing: "Roofing",
 };
 
 export const JOB_STATUS_LABEL: Record<string, string> = {
@@ -80,6 +81,7 @@ export const FEATURE_LABEL: Record<string, [string, string]> = {
   records: ["Service records", "What was done on each visit."],
   booking: ["Online booking", "A page customers can book from."],
   seasons: ["Seasons", "Install and takedown dates for lights."],
+  subs: ["Subs", "Your subcontractors: who's on which job and what you owe them."],
 };
 
 export function money(n: number | string | null | undefined) {

@@ -89,6 +89,7 @@ export default async function Settings() {
     if (f === "records") return packHas(shop.pack, "records");
     if (f === "booking") return packHas(shop.pack, "booking");
     if (f === "seasons") return packHas(shop.pack, "seasons");
+    if (f === "subs") return packHas(shop.pack, "subs");
     return true;
   });
   const featureLabel = (f: Feature): [string, string] => (lang === "es" ? FEATURE_ES[f] ?? FEATURE_LABEL[f] : FEATURE_LABEL[f]);

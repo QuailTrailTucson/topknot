@@ -6,6 +6,7 @@ type Table = keyof Database["public"]["Tables"];
 export const EXPORTS: Record<string, { table: Table; label: string }> = {
   customers: { table: "customers", label: "Customers" },
   jobs: { table: "jobs", label: "Jobs" },
+  subcontractors: { table: "subcontractors", label: "Subcontractors" },
   estimates: { table: "estimates", label: "Estimates" },
   invoices: { table: "invoices", label: "Invoices" },
   line_items: { table: "line_items", label: "Invoice lines" },

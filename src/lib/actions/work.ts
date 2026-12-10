@@ -55,6 +55,8 @@ export async function saveJob(_: ActionState, fd: FormData): Promise<ActionState
     start_at: localToIso(str(fd, "start_at"), shop.time_zone),
     duration_hours: duration,
     total,
+    subcontractor_id: str(fd, "subcontractor_id"),
+    sub_cost: num(fd, "sub_cost"),
   };
   const supabase = await createClient();
   const id = str(fd, "id");

@@ -46,6 +46,13 @@ export default async function Welcome({ searchParams }: PageProps<"/">) {
         </div>
         <p className="mt-4"><Link className="link" href={`/demo${q}`}>{T.demo}</Link></p>
         <p className="muted mt-8 max-w-xl">{T.pricing}</p>
+        <div className="mt-10 flex justify-center">
+          <a href="https://peerpush.com/p/topknot" target="_blank" rel="noopener">
+            {/* eslint-disable-next-line @next/next/no-img-element -- external badge, served as-is */}
+            <img src="https://peerpush.com/p/topknot/badge.png" alt="Topknot on PeerPush"
+              width={230} height={65} loading="lazy" style={{ width: 230, height: "auto" }} />
+          </a>
+        </div>
       </main>
     </>
   );

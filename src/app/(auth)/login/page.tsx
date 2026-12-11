@@ -41,6 +41,13 @@ export default async function Login({ searchParams }: PageProps<"/login">) {
             </ActionForm>
           </div>
         </details>
+        <div className="mt-10 flex justify-center">
+          <a href="https://peerpush.com/p/topknot" target="_blank" rel="noopener">
+            {/* eslint-disable-next-line @next/next/no-img-element -- external badge, served as-is */}
+            <img src="https://peerpush.com/p/topknot/badge.png" alt="Topknot on PeerPush"
+              width={230} height={65} loading="lazy" style={{ width: 230, height: "auto" }} />
+          </a>
+        </div>
       </Narrow>
     </>
   );
